@@ -1,44 +1,83 @@
 ---
 import ContactForm from '@/components/ContactForm.astro'
-import CopyEmail from '@/components/CopyEmail.astro'
+import CopyButton from '@/components/CopyButton.astro'
 import Base from '@/layouts/Base.astro'
-import { OWNER, SAVE_CONTACT } from '@/consts'
+import { COPY, OWNER, SAVE_CONTACT } from '@/consts'
 ---
 
 <Base
   title="Contact"
-  description="Email Logic Lift Solutions or send a message."
+  description="Call or email Logic Lift Solutions, or send a message."
 >
   <section class="py-16">
     <h1 class="text-3xl font-bold">Contact</h1>
     <p class="mt-4 max-w-2xl text-lg leading-relaxed">
-      Questions, a project, or just not sure where to start? Send a short note.
+      Questions, a project, or just not sure where to start? Call, text, or send
+      a short note.
     </p>
 
     <div class="mt-12 grid gap-12 md:grid-cols-2">
-      <!-- Email -->
+      <!-- Email and phone -->
       <div>
         <h2 class="text-xl font-semibold">Email</h2>
-        <p class="mt-3 text-lg break-all">
+        <div class="relative mt-3 flex flex-wrap items-center gap-x-2 gap-y-2">
           <a
             href={`mailto:${OWNER.email}`}
+            class="text-lg break-all"
             data-track="email"
             data-track-place="contact"
           >
             {OWNER.email}
           </a>
-        </p>
-        <div class="mt-4 flex flex-wrap gap-4">
-          <CopyEmail />
+          <CopyButton
+            value={OWNER.email}
+            label={COPY.emailLabel}
+            event="copy-email"
+          />
+        </div>
+        <h2 class="mt-8 text-xl font-semibold">Call or text</h2>
+        <div class="relative mt-3 flex flex-wrap items-center gap-x-2 gap-y-2">
           <a
-            href={SAVE_CONTACT.url}
-            class="btn-outline"
-            data-track="save-contact"
+            href={`tel:${OWNER.phoneDial}`}
+            class="text-lg"
+            data-track="phone"
             data-track-place="contact"
           >
-            {SAVE_CONTACT.label}
+            {OWNER.phone}
+          </a>
+          <CopyButton
+            value={OWNER.phone}
+            label={COPY.phoneLabel}
+            event="copy-phone"
+          />
+        </div>
+        <!-- Only on touch screens: most computers cannot call or text. -->
+        <div class="mt-4 hidden gap-4 pointer-coarse:flex">
+          <a
+            href={`tel:${OWNER.phoneDial}`}
+            class="btn-outline flex-1 text-center"
+            data-track="phone"
+            data-track-place="call-button"
+          >
+            Call
+          </a>
+          <a
+            href={`sms:${OWNER.phoneDial}`}
+            class="btn-outline flex-1 text-center"
+            data-track="text"
+            data-track-place="contact"
+          >
+            Text
           </a>
         </div>
+        <a
+          href={SAVE_CONTACT.url}
+          class="btn-outline mt-8 w-full text-center"
+          data-track="save-contact"
+          data-track-place="contact"
+        >
+          {SAVE_CONTACT.label}
+        </a>
       </div>
 
       <!-- Form -->

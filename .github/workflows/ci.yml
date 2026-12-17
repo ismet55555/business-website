@@ -34,12 +34,14 @@ jobs:
         with:
           # Check the built HTML. Lychee skips mailto links by default.
           # Excluded: the 404 page's own address (returns 404 on purpose) and the
-          # contact form address (only accepts submitted forms).
+          # contact form address (only accepts submitted forms). Call and text
+          # links are not web addresses.
           args: >-
             --no-progress
             --root-dir ${{ github.workspace }}/dist
             --exclude='^https://logiclift\.solutions/404/?$'
             --exclude='^https://api\.web3forms\.com/submit$'
+            --exclude='^(tel|sms):'
             'dist/**/*.html'
           fail: true
 

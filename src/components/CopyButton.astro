@@ -1,0 +1,97 @@
+---
+/**
+ * Icon button next to a contact detail. Copies it, then shows a green check
+ * mark for two seconds. If copying fails, a short text says so.
+ * Hidden when the browser cannot copy, or has JavaScript turned off.
+ *
+ * The parent must have the `relative` class. Below the lg width the failure
+ * text sits under the parent's row, so nothing moves when it appears.
+ */
+import { COPY } from '@/consts'
+
+interface Props {
+  /** The text to copy. */
+  value: string
+  /** What the button does, for screen readers and the hover tooltip. */
+  label: string
+  /** Analytics event name. */
+  event: string
+}
+
+const { value, label, event } = Astro.props
+---
+
+<button
+  type="button"
+  class="copy-button group inline-flex size-11 shrink-0 cursor-pointer items-center justify-center text-brand-text transition-colors hover:text-ink"
+  aria-label={label}
+  title={label}
+  data-value={value}
+  data-copied-text={COPY.copiedLabel}
+  data-failed-text={COPY.failedLabel}
+  data-track={event}
+  data-track-place="contact"
+  hidden
+>
+  <svg
+    class="size-5"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <!-- Two overlapping sheets -->
+    <g class="transition-opacity group-data-copied:opacity-0 motion-reduce:transition-none">
+      <rect x="9" y="9" width="12" height="12" rx="2"></rect>
+      <path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"></path>
+    </g>
+    <!-- Check mark -->
+    <path
+      class="text-brand-green opacity-0 transition-opacity group-data-copied:opacity-100 motion-reduce:transition-none"
+      stroke-width="3"
+      d="M5 12.5l5 5L19.5 7"
+    ></path>
+  </svg>
+</button>
+<!-- Read aloud after each copy. Only a failure is also shown as text. -->
+<span role="status">
+  <span class="sr-only"></span>
+  <span class="text-sm max-lg:absolute max-lg:top-full max-lg:left-0 max-lg:-mt-2"></span>
+</span>
+
+<script>
+  /** Wire up one button. Its status text is the element right after it. */
+  const setUp = (button: HTMLButtonElement) => {
+    const [spoken, visible] = button.nextElementSibling?.children ?? []
+    if (!spoken || !visible) return
+
+    const { value = '', copiedText = '', failedText = '' } = button.dataset
+    let resetTimer: number | undefined
+
+    const show = (result?: 'copied' | 'failed') => {
+      button.toggleAttribute('data-copied', result === 'copied')
+      spoken.textContent = result === 'copied' ? copiedText : ''
+      visible.textContent = result === 'failed' ? failedText : ''
+    }
+
+    button.hidden = false
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(value)
+        show('copied')
+      } catch {
+        show('failed')
+      }
+      window.clearTimeout(resetTimer)
+      resetTimer = window.setTimeout(() => show(), 2000)
+    })
+  }
+
+  // The clipboard is missing on pages served without HTTPS.
+  if ('clipboard' in navigator) {
+    document.querySelectorAll<HTMLButtonElement>('.copy-button').forEach(setUp)
+  }
+</script>

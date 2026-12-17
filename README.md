@@ -9,7 +9,7 @@ Pages.
 | Route                | What it is                                           |
 | -------------------- | ---------------------------------------------------- |
 | `/`                  | Home: tagline, services, about, certifications       |
-| `/contact`           | Email address, contact file and contact form         |
+| `/contact`           | Email, phone, contact file and contact form          |
 | `/card`              | Business card QR target: greeting, then opens `/`    |
 | `/ismet-handzic.vcf` | Contact file behind "Save my contact"                |
 | `/404`               | Page not found                                       |
@@ -32,7 +32,10 @@ the page views of `/card/`. On top of page views, these events are counted:
 | ---------------- | --------------------------------------------------- |
 | `get-in-touch`   | "Get in touch" or "Contact me" is clicked           |
 | `email`          | The email address is clicked                        |
-| `copy-email`     | "Copy email address" is clicked                     |
+| `phone`          | The phone number is clicked                         |
+| `text`           | "Text" is tapped (touch screens only)               |
+| `copy-email`     | The copy button next to the email is clicked        |
+| `copy-phone`     | The copy button next to the phone is clicked        |
 | `save-contact`   | "Save my contact" is clicked                        |
 | `form-attempt`   | Someone submits the contact form (text is not sent) |
 | `form-sent`      | The message was accepted for delivery               |
@@ -121,6 +124,8 @@ more.
 - **Email address:** change `OWNER.email` in `src/consts.ts`, and the address
   in the Web3Forms dashboard, which decides where form messages go. If that
   gives you a new access key, update `CONTACT_FORM.accessKey` too
+- **Phone number:** change both `OWNER.phone` (shown) and `OWNER.phoneDial`
+  (dialed) in `src/consts.ts`
 - **Colors and font:** [src/styles/global.css](src/styles/global.css)
 - **Logo (placeholder):** [src/components/Logo.astro](src/components/Logo.astro)
   and [public/favicon.svg](public/favicon.svg). To use a real logo, put the

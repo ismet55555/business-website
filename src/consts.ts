@@ -22,12 +22,17 @@ export const OWNER = {
   lastName: 'Handzic',
   suffix: 'PhD',
   role: 'IT & Technology Consultant',
-  email: 'Ismet.Handzic@gmail.com'
+  email: 'Ismet.Handzic@gmail.com',
+  /** Google Voice number for calls and texts, as shown on the site. */
+  phone: '+1 (727) 300-3618',
+  /** The same number in international format, for links and the contact file. */
+  phoneDial: '+17273003618'
 } as const
 
-/** Button that copies OWNER.email to the clipboard. */
-export const COPY_EMAIL = {
-  label: 'Copy email address',
+/** Buttons that copy the email address or phone number. */
+export const COPY = {
+  emailLabel: 'Copy email address',
+  phoneLabel: 'Copy phone number',
   copiedLabel: 'Copied',
   failedLabel: 'Could not copy'
 } as const

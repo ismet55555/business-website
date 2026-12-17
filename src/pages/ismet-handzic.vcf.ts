@@ -19,6 +19,7 @@ export const GET: APIRoute = () => {
     `ORG:${escape(SITE.legalName)}`,
     `TITLE:${escape(OWNER.role)}`,
     `EMAIL;TYPE=INTERNET,WORK:${OWNER.email}`,
+    `TEL;TYPE=WORK,VOICE:${OWNER.phoneDial}`,
     `URL:${SITE.url}`,
     'END:VCARD'
   ]

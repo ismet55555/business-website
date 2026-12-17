@@ -42,12 +42,12 @@ src/
 ├── assets/certs/        # certification badge images (optimized at build)
 ├── components/          # BaseHead, Header, Footer, Logo, Shape,
 │                        # ServiceList, FirstTalk, ContactForm, FormSent,
-│                        # CopyEmail, Analytics
+│                        # CopyButton, Analytics
 ├── layouts/Base.astro   # page shell used by every normal page
 ├── pages/
 │   ├── index.astro      # home: hero, services, first talk, about,
 │   │                    # certifications, contact button
-│   ├── contact.astro    # email, contact file, contact form
+│   ├── contact.astro    # email, phone, contact file, contact form
 │   ├── card.astro       # QR code target: greeting, then opens /
 │   ├── ismet-handzic.vcf.ts  # contact file, built from consts.ts
 │   └── 404.astro
@@ -63,13 +63,17 @@ planning/                # business card PDFs (design reference only)
 
 - **Copy:** contact details and most wording live in `src/consts.ts`. Change
   them there. Short page text (hero intro, headings, button labels, Contact
-  intro, 404) is in the page files. Never write the email address in a page
+  intro, 404) is in the page files. Never write the email address or
+  phone number in a page
 - **Pages:** only Home, Contact, and the QR page (`/card`). Do not add pages
   without asking
 - **First talk** (`FirstTalk.astro`) is a quiet note under the services, less
   prominent than the cards. Not a button, not a fourth service. Do not call it
   a "free consultation" or give it a length in minutes
-- **No phone number** on the site. Email only
+- **Phone** is the business Google Voice number (`OWNER.phone`), for calls and
+  texts. Shown with `+1` on the Contact page and in the footer, and included
+  in the contact file. Call and Text buttons show on touch screens only.
+  Never add a personal number. Do not promise hours or call-back times
 - **QR code:** the business card QR encodes
   `https://logiclift.solutions/card?src=qr`. `src/pages/card.astro` thanks the
   visitor, then opens the home page after a countdown that any tap, scroll or
