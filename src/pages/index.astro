@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets'
 import type { ImageMetadata } from 'astro'
+import FirstTalk from '@/components/FirstTalk.astro'
 import Logo from '@/components/Logo.astro'
 import ServiceList from '@/components/ServiceList.astro'
 import Base from '@/layouts/Base.astro'
@@ -45,6 +46,7 @@ const badge = (name: string) =>
       What I do
     </h2>
     <ServiceList />
+    <FirstTalk />
   </section>
 
   <!-- About -->
@@ -88,7 +90,7 @@ const badge = (name: string) =>
     <h2 id="cta-h" class="text-2xl font-bold">
       Need a hand with IT?
     </h2>
-    <p class="mt-3">Tell me what is going on, and I will get back to you.</p>
+    <p class="mt-3">Send me a message, and I will get back to you.</p>
     <a
       href="/contact"
       class="btn btn-spotlight mt-6"

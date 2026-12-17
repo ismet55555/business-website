@@ -11,7 +11,8 @@
  * - inline:  small one-line mark for the header
  *
  * The stacked mark plays an intro on load and spins its shapes on hover or
- * tap. The animations are in global.css, under "Stacked logo".
+ * tap. The animations are in global.css, under "Stacked logo"
+ * and "Shape spin".
  */
 import Shape from '@/components/Shape.astro'
 import { SITE } from '@/consts'
@@ -47,7 +48,7 @@ const lines: { word: string; shape: ShapeName }[] = [
           class="flex items-center gap-3 text-4xl leading-none font-medium sm:gap-4 sm:text-6xl"
         >
           <span
-            class:list={['logo-spinner', shape === 'circle' && 'logo-coin']}
+            class:list={['shape-spinner', shape === 'circle' && 'shape-coin']}
           >
             <Shape shape={shape} size={18} class="logo-shape sm:h-6 sm:w-6" />
           </span>
@@ -69,17 +70,11 @@ const lines: { word: string; shape: ShapeName }[] = [
 )}
 
 <script>
-  // Spin the shapes when the pointer enters the logo, or on tap. The class is
-  // removed only when the animation ends, so a spin always finishes.
-  document.querySelectorAll('.logo-stacked').forEach((logo) => {
-    logo.addEventListener('pointerenter', () =>
-      logo.classList.add('is-spinning')
-    )
-    logo.addEventListener('animationend', (event) => {
-      const { animationName } = event as AnimationEvent
-      if (animationName.startsWith('logo-spin')) {
-        logo.classList.remove('is-spinning')
-      }
-    })
+  import { resetAfterSpin, spinShapes } from '@/spin'
+
+  // Spin the shapes when the pointer enters the logo, or on tap.
+  document.querySelectorAll<HTMLElement>('.logo-stacked').forEach((logo) => {
+    logo.addEventListener('pointerenter', () => spinShapes(logo))
+    resetAfterSpin(logo)
   })
 </script>

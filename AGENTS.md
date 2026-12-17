@@ -40,8 +40,8 @@ When starting the dev server from an agent, run it in the background:
 src/
 ├── assets/certs/        # certification badge images (optimized at build)
 ├── components/          # BaseHead, Header, Footer, Logo, Shape,
-│                        # ServiceList, ContactForm, FormSent, CopyEmail,
-│                        # Analytics
+│                        # ServiceList, FirstTalk, ContactForm, FormSent,
+│                        # CopyEmail, Analytics
 ├── layouts/Base.astro   # page shell used by every normal page
 ├── pages/
 │   ├── index.astro      # home: hero, services, about, certifications
@@ -51,6 +51,7 @@ src/
 │   └── 404.astro
 ├── styles/global.css    # Tailwind import + brand tokens (@theme)
 ├── analytics.ts         # track(), the only code that calls Umami
+├── spin.ts              # spins the brand shapes (logo, service cards)
 └── consts.ts            # ALL site copy and contact details
 public/                  # CNAME, robots.txt, favicon.svg (copied as-is)
 planning/                # business card PDFs (design reference only)
@@ -61,6 +62,9 @@ planning/                # business card PDFs (design reference only)
 - **All copy lives in `src/consts.ts`.** Change wording there, not in pages
 - **Pages:** only Home, Contact, and the QR page (`/card`). Do not add pages
   without asking
+- **First talk** (`FirstTalk.astro`) is a quiet note under the services, less
+  prominent than the cards. Not a button, not a fourth service. Do not call it
+  a "free consultation" or give it a length in minutes
 - **No phone number** on the site. Email only
 - **QR code:** the business card QR encodes
   `https://logiclift.solutions/card?src=qr`. `src/pages/card.astro` thanks the
@@ -102,6 +106,8 @@ planning/                # business card PDFs (design reference only)
 - Hover effects live in `src/styles/global.css`: `.hover-raise` (cards and
   badges) and `.btn-spotlight` (dims the page, glows). On phones, service
   cards get the hover look when scrolled to the middle (`data-active`)
+- Service card shapes spin on hover, the same way as the logo's. See
+  "Shape spin" in `global.css` and `src/spin.ts`
 - The big logo plays an intro on every load and spins its shapes on hover or
   tap. See "Stacked logo" in `global.css`
 - Keep effects subtle, and turn movement off for `prefers-reduced-motion`

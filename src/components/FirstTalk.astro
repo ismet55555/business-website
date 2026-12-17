@@ -1,0 +1,14 @@
+---
+/**
+ * Quiet note under the services: work starts with a short, free talk.
+ * Plain text on purpose, so it stands out less than the service cards. It has
+ * no link, because the page already has two buttons that open /contact.
+ */
+import { FIRST_TALK } from '@/consts'
+---
+
+<!-- The side padding lines the text up with the text inside the cards. -->
+<div class="mt-8 px-6.5">
+  <h3 class="font-semibold">{FIRST_TALK.heading}</h3>
+  <p class="mt-1 max-w-2xl leading-relaxed">{FIRST_TALK.text}</p>
+</div>

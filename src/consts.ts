@@ -116,6 +116,14 @@ export const SERVICES: Service[] = [
   }
 ]
 
+/** Quiet note under the services: how work with a new customer starts. */
+export const FIRST_TALK = {
+  heading: "Let's talk first",
+  text:
+    'Tell me what is going on. I will tell you what I would do, and whether ' +
+    'I am the right person for it. This first short talk is free.'
+} as const
+
 export const ABOUT = {
   heading: 'Who you work with',
   paragraphs: [

@@ -21,7 +21,11 @@ const hoverBorder: Record<ShapeName, string> = {
         ]}
       >
         <h3 class="flex items-center gap-3 text-lg font-semibold">
-          <Shape shape={shape} size={18} />
+          <span
+            class:list={['shape-spinner', shape === 'circle' && 'shape-coin']}
+          >
+            <Shape shape={shape} size={18} />
+          </span>
           {title}
         </h3>
         <p class="mt-3 leading-relaxed">{text}</p>
@@ -31,6 +35,8 @@ const hoverBorder: Record<ShapeName, string> = {
 </ul>
 
 <script>
+  import { resetAfterSpin, spinShapes } from '@/spin'
+
   // Touch screens have no hover. On phones, where the cards are stacked, the
   // card crossing the middle of the screen gets the hover look instead.
   const stackedOnTouch = window.matchMedia(
@@ -40,17 +46,21 @@ const hoverBorder: Record<ShapeName, string> = {
   const observer = new IntersectionObserver(
     (entries) => {
       entries.forEach(({ target, isIntersecting }) => {
-        target.toggleAttribute(
-          'data-active',
-          isIntersecting && stackedOnTouch.matches
-        )
+        const active = isIntersecting && stackedOnTouch.matches
+        target.toggleAttribute('data-active', active)
+        if (active) spinShapes(target)
       })
     },
     // Shrinks the watched area to a line across the middle of the screen.
     { rootMargin: '-50% 0px' }
   )
 
-  document
-    .querySelectorAll('.service')
-    .forEach((card) => observer.observe(card))
+  document.querySelectorAll<HTMLElement>('.service').forEach((card) => {
+    observer.observe(card)
+    resetAfterSpin(card)
+    // Not on touch, where a swipe that starts on a card would spin it.
+    card.addEventListener('pointerenter', ({ pointerType }) => {
+      if (pointerType !== 'touch') spinShapes(card)
+    })
+  })
 </script>

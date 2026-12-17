@@ -163,7 +163,7 @@
     3. the shapes fade in and spin into place
     --line is the line number (0 to 2) and staggers steps 2 and 3.
 
-    The intro moves .logo-shape, and the hover spin moves .logo-spinner around
+    The intro moves .logo-shape, and the hover spin moves .shape-spinner around
     it. Two elements, so that a hover spin cannot restart the intro.
   */
   .logo-text {
@@ -186,14 +186,21 @@
       animation: logo-shape-enter 550ms cubic-bezier(0.34, 1.4, 0.64, 1)
         calc(800ms + var(--line) * 80ms) both;
     }
+  }
 
-    .is-spinning .logo-spinner {
-      animation: logo-spin 1.5s cubic-bezier(0.3, 0, 0.1, 1);
+  /*
+    Shape spin, about 1.5s. Used by the stacked logo and the service cards.
+    Put .shape-spinner around a shape, then call spinShapes() from src/spin.ts
+    on a parent.
+  */
+  @media (prefers-reduced-motion: no-preference) {
+    .is-spinning .shape-spinner {
+      animation: shape-spin 1.5s cubic-bezier(0.3, 0, 0.1, 1);
     }
 
     /* A spinning circle looks still, so it flips like a coin instead. */
-    .is-spinning .logo-coin {
-      animation-name: logo-spin-coin;
+    .is-spinning .shape-coin {
+      animation-name: shape-spin-coin;
     }
   }
 
@@ -288,13 +295,13 @@
   }
 }
 
-@keyframes logo-spin {
+@keyframes shape-spin {
   to {
     transform: rotate(720deg);
   }
 }
 
-@keyframes logo-spin-coin {
+@keyframes shape-spin-coin {
   to {
     transform: rotateY(720deg);
   }
