@@ -9,7 +9,7 @@ Pages.
 | Route                | What it is                                           |
 | -------------------- | ---------------------------------------------------- |
 | `/`                  | Home: tagline, services, about, certifications       |
-| `/contact`           | Email links and a contact form (form not active yet) |
+| `/contact`           | Email links and a contact form                       |
 | `/card`              | Business card QR target: greeting, then opens `/`    |
 | `/ismet-handzic.vcf` | Contact file behind "Save my contact"                |
 | `/404`               | Page not found                                       |
@@ -32,9 +32,11 @@ the page views of `/card/`. On top of page views, these events are counted:
 | ---------------- | --------------------------------------------------- |
 | `get-in-touch`   | "Get in touch" or "Contact me" is clicked           |
 | `email`          | The email address is clicked                        |
-| `gmail`          | "Open in Gmail" is clicked                          |
+| `copy-email`     | "Copy email address" is clicked                     |
 | `save-contact`   | "Save my contact" is clicked                        |
 | `form-attempt`   | Someone submits the contact form (text is not sent) |
+| `form-sent`      | The message was accepted for delivery               |
+| `form-failed`    | The message could not be sent                       |
 | `scan-visit`     | "Visit the website" is clicked on the scan page     |
 | `scan-forwarded` | The scan page countdown runs out                    |
 | `scan-stayed`    | Someone stops the countdown and stays               |
@@ -50,6 +52,20 @@ localStorage.setItem('umami.disabled', 1)
 
 The free plan keeps 6 months of data, so export it every few months. To turn
 analytics off, empty `websiteId` in `src/consts.ts`.
+
+## Contact Form
+
+[Web3Forms](https://web3forms.com) receives each message and emails it to the
+address set in its dashboard. Reply in your inbox goes to the visitor. Treat
+the inbox as the only copy of a message.
+
+- The access key and all wording are under `CONTACT_FORM` in
+  [src/consts.ts](src/consts.ts). The key is public by design
+- **Local previews send real messages.** Type "test" if you try the form there
+- A hidden checkbox stops simple bots. If spam arrives, turn on hCaptcha, which
+  Web3Forms supports on the free plan
+- To use another service, change `CONTACT_FORM` and the script in
+  [src/components/ContactForm.astro](src/components/ContactForm.astro)
 
 ## Requirements
 
@@ -98,8 +114,6 @@ works too.
   `<Image />` from `astro:assets`
 - **Certification badges:** [src/assets/certs/](src/assets/certs/). List only
   certifications that are still valid
-- **Contact form backend:** see the `TODO` in
-  [src/components/ContactForm.astro](src/components/ContactForm.astro)
 
 ## Commit Messages
 

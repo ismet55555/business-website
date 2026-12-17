@@ -1,0 +1,49 @@
+---
+/**
+ * Button that copies the email address and confirms it for two seconds.
+ * Hidden when the browser cannot copy, or has JavaScript turned off.
+ */
+import { COPY_EMAIL, OWNER } from '@/consts'
+---
+
+<button
+  id="copy-email"
+  type="button"
+  class="btn-outline cursor-pointer"
+  data-email={OWNER.email}
+  data-copied={COPY_EMAIL.copiedLabel}
+  data-failed={COPY_EMAIL.failedLabel}
+  data-track="copy-email"
+  data-track-place="contact"
+  hidden
+>
+  <span aria-live="polite">{COPY_EMAIL.label}</span>
+</button>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('#copy-email')
+  const label = button?.querySelector('span')
+
+  // The clipboard is missing on pages served without HTTPS.
+  if (button && label && 'clipboard' in navigator) {
+    const { email = '', copied = '', failed = '' } = button.dataset
+    const original = label.textContent
+    let resetTimer: number | undefined
+
+    button.hidden = false
+    button.addEventListener('click', async () => {
+      // Keep the width, so the button next to it does not move.
+      button.style.minWidth = `${button.offsetWidth}px`
+      try {
+        await navigator.clipboard.writeText(email)
+        label.textContent = copied
+      } catch {
+        label.textContent = failed
+      }
+      window.clearTimeout(resetTimer)
+      resetTimer = window.setTimeout(() => {
+        label.textContent = original
+      }, 2000)
+    })
+  }
+</script>

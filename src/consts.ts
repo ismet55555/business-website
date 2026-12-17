@@ -25,8 +25,39 @@ export const OWNER = {
   email: 'Ismet.Handzic@gmail.com'
 } as const
 
-/** Opens a new Gmail message to OWNER.email in the browser. */
-export const GMAIL_COMPOSE_URL = `https://mail.google.com/mail/?view=cm&fs=1&to=${OWNER.email}`
+/** Button that copies OWNER.email to the clipboard. */
+export const COPY_EMAIL = {
+  label: 'Copy email address',
+  copiedLabel: 'Copied',
+  failedLabel: 'Could not copy'
+} as const
+
+/**
+ * Contact form, sent through Web3Forms. The access key is public by design: it
+ * can only send messages to the owner's inbox, not read them.
+ */
+export const CONTACT_FORM = {
+  endpoint: 'https://api.web3forms.com/submit',
+  accessKey: '04f7c398-d525-49aa-835b-74fda830563a', // gitleaks:allow
+  /** Subject and sender name of the email the owner gets. */
+  subject: 'Website message',
+  fromName: 'Logic Lift Solutions website',
+  heading: 'Send a message',
+  labels: {
+    name: 'Name',
+    email: 'Email',
+    company: 'Company',
+    optional: '(optional)',
+    message: 'How can I help?'
+  },
+  safetyNote: 'Please do not include passwords or other sensitive details.',
+  sendLabel: 'Send message',
+  sendingLabel: 'Sending',
+  sentHeading: 'Thanks, I got your message.',
+  sentText: 'I will reply by email.',
+  /** Followed by the email address. */
+  failedText: 'Your message may not have been sent. Please email me directly at'
+} as const
 
 /** Contact file for phones, built by src/pages/ismet-handzic.vcf.ts. */
 export const SAVE_CONTACT = {

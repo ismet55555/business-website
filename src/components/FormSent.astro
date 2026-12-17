@@ -1,0 +1,33 @@
+---
+/**
+ * Thank-you that replaces the contact form once a message is sent. The blue
+ * bar grows and lifts the three brand shapes into place. The animation is in
+ * global.css, under "Contact form".
+ *
+ * Hidden until the script in ContactForm.astro shows it.
+ */
+import Shape from '@/components/Shape.astro'
+import { CONTACT_FORM } from '@/consts'
+import type { ShapeName } from '@/consts'
+
+const shapes: ShapeName[] = ['circle', 'square', 'triangle']
+---
+
+<div id="form-sent" hidden>
+  <div class="flex h-32 w-fit gap-4" aria-hidden="true">
+    <span class="sent-bar w-2 bg-brand sm:w-3"></span>
+    <span class="flex flex-col justify-between py-1">
+      {shapes.map((shape, line) => (
+        <span class="sent-shape" style={`--line: ${line}`}>
+          <Shape shape={shape} size={28} />
+        </span>
+      ))}
+    </span>
+  </div>
+  <div class="sent-text mt-6">
+    <h2 class="text-xl font-semibold" tabindex="-1">
+      {CONTACT_FORM.sentHeading}
+    </h2>
+    <p class="mt-3 text-lg">{CONTACT_FORM.sentText}</p>
+  </div>
+</div>

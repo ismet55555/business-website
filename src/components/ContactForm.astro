@@ -1,86 +1,230 @@
 ---
 /**
- * Contact form. NOT CONNECTED YET: submitting only shows a note.
+ * Contact form. Web3Forms (https://web3forms.com) receives each message and
+ * emails it to the owner. Settings and wording are in consts.ts.
  *
- * TODO: connect to a form backend (e.g. Formspree, Web3Forms, or a small
- * serverless function). Set the form's `action` and `method`, then remove the
- * preventDefault() in the script below.
+ * The script sends the message without leaving the page, then swaps the form
+ * for the thank-you in FormSent.astro. With JavaScript turned off, the form
+ * still sends, and the visitor lands on Web3Forms' own page.
+ *
+ * Web3Forms gives meaning to some field names: `email` becomes the Reply-To
+ * address, and `subject` and `from_name` shape the email the owner gets.
  */
-import { OWNER } from '@/consts'
+import FormSent from '@/components/FormSent.astro'
+import Shape from '@/components/Shape.astro'
+import { CONTACT_FORM, OWNER } from '@/consts'
+import type { ShapeName } from '@/consts'
+
+const { labels } = CONTACT_FORM
+const shapes: ShapeName[] = ['circle', 'square', 'triangle']
 
 const inputClass =
   'mt-1 w-full rounded-md border border-gray-400 px-3 py-2 text-ink focus:border-brand-text'
 ---
 
-<form id="contact-form" data-track="form-attempt" class="flex flex-col gap-5">
-  <div>
-    <label for="name" class="font-semibold">
-      Name
-    </label>
-    <input
-      id="name"
-      name="name"
-      type="text"
-      autocomplete="name"
-      required
-      class={inputClass}
-    />
-  </div>
-  <div>
-    <label for="email" class="font-semibold">
-      Email
-    </label>
-    <input
-      id="email"
-      name="email"
-      type="email"
-      autocomplete="email"
-      required
-      class={inputClass}
-    />
-  </div>
-  <div>
-    <label for="message" class="font-semibold">
-      How can I help?
-    </label>
-    <textarea
-      id="message"
-      name="message"
-      rows="6"
-      required
-      class={inputClass}
-    ></textarea>
-  </div>
-  <div>
-    <button type="submit" class="btn cursor-pointer">
-      Send message
-    </button>
-  </div>
-  <p
-    id="form-note"
-    class="hidden rounded-md border-l-4 border-brand-yellow bg-yellow-50 p-4"
-    role="status"
-    aria-live="polite"
+<div id="contact-form-panel">
+  <h2 class="mb-4 text-xl font-semibold">{CONTACT_FORM.heading}</h2>
+
+  <form
+    id="contact-form"
+    action={CONTACT_FORM.endpoint}
+    method="post"
+    data-track="form-attempt"
+    class="flex flex-col gap-5"
   >
-    This form is not active yet. Please email me directly at
-    <a
-      href={`mailto:${OWNER.email}`}
-      data-track="email"
-      data-track-place="form"
+    <input type="hidden" name="access_key" value={CONTACT_FORM.accessKey} />
+    <input type="hidden" name="subject" value={CONTACT_FORM.subject} />
+    <input type="hidden" name="from_name" value={CONTACT_FORM.fromName} />
+    {/* Spam trap: people never see this box, but simple bots tick it. */}
+    <input
+      type="checkbox"
+      name="botcheck"
+      class="hidden"
+      tabindex="-1"
+      aria-hidden="true"
+    />
+
+    <div>
+      <label for="name" class="font-semibold">
+        {labels.name}
+      </label>
+      <input
+        id="name"
+        name="name"
+        type="text"
+        autocomplete="name"
+        required
+        class={inputClass}
+      />
+    </div>
+    <div>
+      <label for="email" class="font-semibold">
+        {labels.email}
+      </label>
+      <input
+        id="email"
+        name="email"
+        type="email"
+        autocomplete="email"
+        required
+        class={inputClass}
+      />
+    </div>
+    <div>
+      <label for="company" class="font-semibold">
+        {labels.company} <span class="font-normal">{labels.optional}</span>
+      </label>
+      <input
+        id="company"
+        name="company"
+        type="text"
+        autocomplete="organization"
+        class={inputClass}
+      />
+    </div>
+    <div>
+      <label for="message" class="font-semibold">
+        {labels.message}
+      </label>
+      <textarea
+        id="message"
+        name="message"
+        rows="6"
+        required
+        aria-describedby="safety-note"
+        class={inputClass}
+      ></textarea>
+      <p id="safety-note" class="mt-1 text-sm">
+        {CONTACT_FORM.safetyNote}
+      </p>
+    </div>
+    <div>
+      <button
+        type="submit"
+        class="btn w-full cursor-pointer aria-disabled:cursor-progress"
+        data-sending={CONTACT_FORM.sendingLabel}
+      >
+        <span class="flex items-center justify-center gap-3">
+          <span class="send-label" aria-live="polite">
+            {CONTACT_FORM.sendLabel}
+          </span>
+          <span class="send-shapes flex gap-1.5" aria-hidden="true" hidden>
+            {shapes.map((shape, line) => (
+              <span class="send-shape" style={`--line: ${line}`}>
+                <Shape shape={shape} size={12} />
+              </span>
+            ))}
+          </span>
+        </span>
+      </button>
+    </div>
+    <p
+      id="form-failed"
+      class="rounded-md border-l-4 border-brand-yellow bg-yellow-50 p-4"
+      role="alert"
+      hidden
     >
-      {OWNER.email}
-    </a>
-    .
-  </p>
-</form>
+      {CONTACT_FORM.failedText}{' '}
+      <a
+        href={`mailto:${OWNER.email}`}
+        class="break-all"
+        data-track="email"
+        data-track-place="form"
+      >
+        {OWNER.email}
+      </a>
+    </p>
+  </form>
+</div>
+
+<FormSent />
 
 <script>
-  const form = document.querySelector<HTMLFormElement>('#contact-form')
-  const note = document.querySelector<HTMLParagraphElement>('#form-note')
+  import { track } from '@/analytics'
 
-  form?.addEventListener('submit', (event) => {
-    // Placeholder: nothing is sent anywhere yet.
-    event.preventDefault()
-    note?.classList.remove('hidden')
-  })
+  /** Give up after this long without an answer. */
+  const TIMEOUT_MS = 15_000
+  /** Show "Sending" at least this long, so it does not just flicker. */
+  const MIN_SENDING_MS = 600
+
+  const panel = document.querySelector<HTMLElement>('#contact-form-panel')
+  const form = document.querySelector<HTMLFormElement>('#contact-form')
+  const button = form?.querySelector<HTMLButtonElement>('[type="submit"]')
+  const label = form?.querySelector<HTMLElement>('.send-label')
+  const shapes = form?.querySelector<HTMLElement>('.send-shapes')
+  const failedNote = document.querySelector<HTMLElement>('#form-failed')
+  const sentPanel = document.querySelector<HTMLElement>('#form-sent')
+
+  /** Send the message. Resolves to true only if Web3Forms accepted it. */
+  const send = async (url: string, data: FormData) => {
+    // Ticked by a bot. The visitor sees the failure note, not a false thanks.
+    if (data.has('botcheck')) return false
+    try {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: { Accept: 'application/json' },
+        body: data,
+        signal: AbortSignal.timeout(TIMEOUT_MS)
+      })
+      const result: { success?: boolean } = await response.json()
+      return response.ok && result.success === true
+    } catch {
+      return false
+    }
+  }
+
+  const collect = (form: HTMLFormElement) => {
+    const data = new FormData(form)
+    // The name keeps Gmail from grouping all messages into one conversation.
+    data.set('subject', `${data.get('subject')}: ${data.get('name')}`)
+    if (!data.get('company')) data.delete('company')
+    return data
+  }
+
+  if (panel && form && button && label && shapes && failedNote && sentPanel) {
+    const sendLabel = label.textContent
+    let sending = false
+
+    const setSending = (value: boolean) => {
+      sending = value
+      // Not `disabled`: that would take the keyboard focus away.
+      button.ariaDisabled = value ? 'true' : null
+      button.classList.toggle('btn-sending', value)
+      label.textContent = value ? (button.dataset['sending'] ?? '') : sendLabel
+      shapes.hidden = !value
+    }
+
+    const showSent = async () => {
+      panel.classList.add('is-leaving')
+      await Promise.all(panel.getAnimations().map(({ finished }) => finished))
+      panel.hidden = true
+      sentPanel.hidden = false
+      sentPanel.querySelector<HTMLElement>('[tabindex]')?.focus()
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault()
+      if (sending) {
+        // A double click. Stop here, so analytics does not count it either.
+        event.stopPropagation()
+        return
+      }
+
+      failedNote.hidden = true
+      setSending(true)
+      const [sent] = await Promise.all([
+        send(form.action, collect(form)),
+        new Promise((resolve) => setTimeout(resolve, MIN_SENDING_MS))
+      ])
+      track(sent ? 'form-sent' : 'form-failed')
+
+      if (sent) {
+        await showSent()
+      } else {
+        setSending(false)
+        failedNote.hidden = false
+        failedNote.scrollIntoView({ block: 'nearest' })
+      }
+    })
+  }
 </script>

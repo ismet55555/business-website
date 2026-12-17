@@ -40,11 +40,12 @@ When starting the dev server from an agent, run it in the background:
 src/
 ├── assets/certs/        # certification badge images (optimized at build)
 ├── components/          # BaseHead, Header, Footer, Logo, Shape,
-│                        # ServiceList, ContactForm, Analytics
+│                        # ServiceList, ContactForm, FormSent, CopyEmail,
+│                        # Analytics
 ├── layouts/Base.astro   # page shell used by every normal page
 ├── pages/
 │   ├── index.astro      # home: hero, services, about, certifications
-│   ├── contact.astro    # email links + placeholder form
+│   ├── contact.astro    # email links + contact form
 │   ├── card.astro       # QR code target: greeting, then opens /
 │   ├── ismet-handzic.vcf.ts  # contact file, built from consts.ts
 │   └── 404.astro
@@ -69,8 +70,10 @@ planning/                # business card PDFs (design reference only)
 - **Contact file:** `/ismet-handzic.vcf` is behind the "Save my contact"
   buttons. Do not add the `download` attribute to those links; without it,
   iPhones can preview the contact instead of saving a file
-- **Contact form** is a placeholder. It shows a note and sends nothing. The
-  backend is a future task (see the `TODO` in `ContactForm.astro`)
+- **Contact form** sends through Web3Forms (`CONTACT_FORM` in `consts.ts`).
+  The access key is public by design. Local previews send real messages to the
+  owner, so use a stand-in server in tests. Never show the thank-you unless
+  Web3Forms confirmed the message, and never lose typed text on a failure
 - **Analytics** is Umami Cloud, only on `logiclift.solutions`. Count clicks and
   form attempts with `data-track="name"` and `data-track-place="where"`, never
   with Umami's `data-umami-event` (it delays links). Keep all Umami code in

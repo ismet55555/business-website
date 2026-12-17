@@ -196,6 +196,76 @@
       animation-name: logo-spin-coin;
     }
   }
+
+  /*
+    Contact form (ContactForm.astro, FormSent.astro):
+    1. while sending, the button turns white and its shapes bounce in turn
+    2. once sent, the form fades out
+    3. the blue bar grows and lifts the shapes, the top one first
+    4. the thank-you text fades in
+    --line is the shape number (0 to 2) and staggers steps 1 and 3.
+  */
+  .btn.btn-sending,
+  .btn.btn-sending:hover {
+    @apply bg-white text-brand-text inset-ring-2 inset-ring-brand-text;
+  }
+
+  .is-leaving {
+    animation: fade-out 250ms ease-out both;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .send-shape {
+      animation: send-bounce 900ms ease-in-out calc(var(--line) * 150ms)
+        infinite;
+    }
+
+    .sent-bar {
+      transform-origin: bottom;
+      animation: logo-bar-grow 600ms ease-out both;
+    }
+
+    .sent-shape {
+      animation: sent-lift 700ms cubic-bezier(0.34, 1.4, 0.64, 1)
+        calc(150ms + var(--line) * 120ms) both;
+    }
+
+    .sent-text {
+      animation: fade-in 400ms ease-out 850ms both;
+    }
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes send-bounce {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+
+  30% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes sent-lift {
+  from {
+    opacity: 0;
+    /* Start at the foot of the bar. Higher shapes travel further. */
+    transform: translateY(calc((3 - var(--line)) * 2.5rem)) rotate(-180deg);
+  }
 }
 
 @keyframes logo-bar-grow {

@@ -32,12 +32,11 @@ jobs:
       - name: Check links in built site
         uses: lycheeverse/lychee-action@v2
         with:
-          # Check the built HTML. Skip mailto links and Gmail (needs login).
+          # Check the built HTML. Skip mailto links.
           args: >-
             --no-progress
             --root-dir ${{ github.workspace }}/dist
             --exclude-mail
-            --exclude '^https://mail\.google\.com'
             'dist/**/*.html'
           fail: true
 
