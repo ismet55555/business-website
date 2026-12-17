@@ -32,11 +32,10 @@ jobs:
       - name: Check links in built site
         uses: lycheeverse/lychee-action@v2
         with:
-          # Check the built HTML. Skip mailto links.
+          # Check the built HTML. Lychee skips mailto links by default.
           args: >-
             --no-progress
             --root-dir ${{ github.workspace }}/dist
-            --exclude-mail
             'dist/**/*.html'
           fail: true
 
