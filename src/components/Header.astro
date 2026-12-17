@@ -1,0 +1,42 @@
+---
+import Logo from '@/components/Logo.astro'
+import { SITE } from '@/consts'
+
+const links = [
+  { href: '/', label: 'Home' },
+  { href: '/contact', label: 'Contact' }
+]
+
+// Strip a trailing slash so '/contact/' still matches '/contact'.
+const current = Astro.url.pathname.replace(/(.)\/$/, '$1')
+---
+
+<header class="border-b border-gray-200">
+  <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-5 py-4">
+    <a
+      href="/"
+      class="no-underline hover:no-underline"
+      aria-label={`${SITE.name}, home`}
+    >
+      <Logo variant="inline" />
+    </a>
+    <nav aria-label="Main">
+      <ul class="flex gap-6">
+        {links.map(({ href, label }) => (
+          <li>
+            <a
+              href={href}
+              aria-current={current === href ? 'page' : undefined}
+              class:list={[
+                'font-semibold',
+                current === href ? 'text-ink underline' : 'text-brand-text'
+              ]}
+            >
+              {label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</header>

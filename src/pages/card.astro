@@ -1,0 +1,31 @@
+---
+/**
+ * Business card QR code target: https://logiclift.solutions/card?src=qr
+ *
+ * Forwards straight to the home page. The script keeps the query string
+ * (?src=qr) so analytics can count QR visits later. The meta refresh and the
+ * link are fallbacks for browsers with JavaScript turned off.
+ *
+ * To send QR visitors somewhere else later, change `target` below.
+ */
+import BaseHead from '@/components/BaseHead.astro'
+import { SITE } from '@/consts'
+
+const target = '/'
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <script is:inline define:vars={{ target }}>
+      window.location.replace(target + window.location.search)
+    </script>
+    <meta http-equiv="refresh" content={`0; url=${target}`} />
+    <BaseHead title={SITE.name} description={SITE.description} noindex />
+  </head>
+  <body>
+    <p>
+      Redirecting to <a href={target}>{SITE.name}</a>…
+    </p>
+  </body>
+</html>

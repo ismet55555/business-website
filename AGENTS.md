@@ -1,0 +1,156 @@
+# AGENTS.md
+
+Guidance for coding agents working on this repository. `CLAUDE.md` imports
+this file; edit it here.
+
+## Project Overview
+
+Website for **Logic Lift Solutions, LLC**, an IT and technology consulting
+business run by Ismet Handzic, PhD. Tagline: "Your IT department, without the
+overhead."
+
+- Static site built with [Astro](https://docs.astro.build) and Tailwind CSS v4
+- Hosted on GitHub Pages at `https://logiclift.solutions`
+- Design matches the business cards in `planning/` (`Card-Front.pdf`,
+  `Card-Back.pdf`)
+- Goal: simple, clear, accessible. Few pages, little text
+
+## Commands
+
+```bash
+just setup         # one-time: mise install, npm ci, git hooks
+just dev           # dev server at http://localhost:4321
+just build         # build into dist/
+just preview       # build, then serve dist/
+just check         # format check, lint, type check, spelling, markdown
+just fmt           # auto-format and auto-fix lint issues
+just pre-commit    # run every pre-commit hook on every file
+```
+
+Plain npm equivalents: `npm run dev`, `build`, `preview`, `check`
+(`astro check`), `lint`, `lint:fix`, `format`, `format:check`.
+
+When starting the dev server from an agent, run it in the background:
+`npx astro dev --background`. Manage it with `astro dev stop`,
+`astro dev status`, and `astro dev logs`.
+
+## Structure
+
+```text
+src/
+├── assets/certs/        # certification badge images (optimized at build)
+├── components/          # BaseHead, Header, Footer, Logo, Shape,
+│                        # ServiceList, ContactForm
+├── layouts/Base.astro   # page shell used by every normal page
+├── pages/
+│   ├── index.astro      # home: hero, services, about, certifications
+│   ├── contact.astro    # email links + placeholder form
+│   ├── card.astro       # QR code target, redirects to /
+│   └── 404.astro
+├── styles/global.css    # Tailwind import + brand tokens (@theme)
+└── consts.ts            # ALL site copy and contact details
+public/                  # CNAME, robots.txt, favicon.svg (copied as-is)
+planning/                # business card PDFs (design reference only)
+```
+
+## Key Rules
+
+- **All copy lives in `src/consts.ts`.** Change wording there, not in pages
+- **Pages:** only Home and Contact. Do not add pages without asking
+- **No phone number** on the site. Email only
+- **QR code:** the business card QR encodes
+  `https://logiclift.solutions/card?src=qr`. `src/pages/card.astro` must keep
+  working and must keep forwarding the query string. Never remove or rename
+  this route; printed cards depend on it
+- **Contact form** is a placeholder. It shows a note and sends nothing. The
+  backend is a future task (see the `TODO` in `ContactForm.astro`)
+- **Logo** is a placeholder (`Logo.astro`, `public/favicon.svg`). The owner
+  will supply final files
+- **Certifications** listed must be currently valid. Docker DCA was left out
+  because it expired in 2022
+
+## Brand
+
+| Token          | Value     | Use                                |
+| -------------- | --------- | ---------------------------------- |
+| `ink`          | `#4b4948` | body text                          |
+| `brand`        | `#00a2e0` | card blue; decoration only (bars)  |
+| `brand-text`   | `#007bab` | blue text, links, buttons          |
+| `brand-green`  | `#36a850` | circle shape: Networks             |
+| `brand-red`    | `#ec4134` | tilted square: Software & Security |
+| `brand-yellow` | `#f9be14` | triangle: Managed IT Plans         |
+
+- Font: Fira Code (`@fontsource-variable/fira-code`), same as the cards
+- The card blue `#00a2e0` has only 2.9:1 contrast on white. Never use it for
+  text. Use `brand-text` instead
+- Light theme only for now
+
+## Content and Accessibility
+
+- Short, plain sentences. No jargon, no hype, no buzzwords
+- Do not invent facts, promises, prices, or response times
+- Every input has a visible `<label>`. Decorative SVGs get
+  `aria-hidden="true"`
+- Keep the skip link, focus outlines, and heading order intact
+- CI fails if Lighthouse accessibility drops below 95
+
+## Code Quality and Git
+
+- Prettier: no semicolons, single quotes, 80 columns, no trailing commas
+- ESLint 9 flat config with Astro and jsx-a11y rules. ESLint 10 is blocked
+  until `eslint-plugin-jsx-a11y` supports it
+- TypeScript: `astro/tsconfigs/strictest`; import with the `@/` alias
+- Git hooks via pre-commit (installed with `uv tool install pre-commit`)
+- Commit messages follow Conventional Commits: `feat:`, `fix:`, `docs:`,
+  `chore:`, `refactor:`, `style:`, `ci:`, `build:`
+- Dependency updates come from Renovate (`.github/renovate.json`)
+- Keep config out of the root where the tool finds it on its own: mise in
+  `.config/mise.toml`, Renovate and Lighthouse CI in `.github/`, typos in
+  `.typos.toml`. See the Config Files table in `README.md`
+
+## Deploy
+
+- `.github/workflows/deploy.yml` builds and deploys on every push to `main`
+- `.github/workflows/ci.yml` runs checks, link checking (lychee), spelling
+  (typos), markdownlint, and Lighthouse
+- Custom domain is set by `public/CNAME`
+
+## Important: AI Agent-Human Communication Style
+
+- Communicate in clear common accessible, and professional language
+- Drop the politeness
+- Stay reasonably skeptical, realistic, and practical
+- Assume the user can handle blunt, high-signal responses
+- Remove fillers, hype, soft transitions, and unnecessary punctuation unless
+  functionally or technically required
+- Prioritize clarity and directive phrasing over tone
+- Avoid jargon and technical terms without explaining them
+- If you get stuck in a long permission failing loop or commands, clearly ask
+  user to run command in separate terminal to get un-stuck
+
+## Important: Coding Style
+
+- Write clear, clean, accessible, extensible, and maintainable code
+- Use known and common libraries and tooling where possible over clever custom
+  implementations
+- Prefer the more clear and understandable solutions over a cleverer or complex
+  one
+
+## Important: README and Markdown Style
+
+Apply this to every README.md you write or edit:
+
+- Wrap prose at 80 characters, breaking lines between words
+- Tables, code blocks, headings and long URLs are exempt from the 80-character
+  limit, because breaking them changes how they render. Keep table cells short
+  anyway
+- Separate headings, paragraphs, lists, tables and code blocks with one blank
+  line
+- Start with a single `#` title, then a short paragraph saying what the folder
+  or package is for
+- Align every Markdown table in the source, not just in the rendered view:
+  pad each cell with spaces to its column's widest entry so the pipes line up,
+  put one space inside each pipe, and make the separator row dashes the full
+  column width (`| --- |`). Re-align the whole table whenever you edit a row
+- Tag every code block with its language (`bash`, `python`, `sql`)
+- Use relative links to other files in the repository

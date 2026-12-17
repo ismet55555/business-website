@@ -1,0 +1,18 @@
+// markdownlint settings, used by the CLI, the pre-commit hook, CI, and the
+// VS Code markdownlint extension. Rules: https://github.com/DavidAnson/markdownlint
+{
+  "config": {
+    "default": true,
+    // Wrap prose at 80 columns; tables, code blocks and headings are exempt.
+    "MD013": {
+      "line_length": 80,
+      "tables": false,
+      "code_blocks": false,
+      "headings": false
+    },
+    // Allow inline HTML.
+    "MD033": false
+  },
+  // CLAUDE.md is kept exactly as provided, so it is not linted.
+  "ignores": ["CLAUDE.md", "node_modules/**", "dist/**", ".astro/**"]
+}

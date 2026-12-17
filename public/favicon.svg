@@ -1,0 +1,8 @@
+<!-- PLACEHOLDER favicon: blue bar plus the three brand shapes. Replace with the final logo. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <rect width="32" height="32" rx="6" fill="#ffffff"/>
+  <rect x="5" y="3" width="4" height="26" fill="#00a2e0"/>
+  <circle cx="19" cy="8" r="4" fill="#36a850"/>
+  <rect x="15.5" y="12.5" width="7" height="7" fill="#ec4134" transform="rotate(15 19 16)"/>
+  <polygon points="15,21 24,25 15,29" fill="#f9be14"/>
+</svg>

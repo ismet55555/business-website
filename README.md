@@ -1,0 +1,143 @@
+# Logic Lift Solutions Website
+
+Source for [logiclift.solutions](https://logiclift.solutions), the website of
+Logic Lift Solutions, LLC. Built with Astro and Tailwind CSS, hosted on GitHub
+Pages.
+
+## Pages
+
+| Route      | What it is                                           |
+| ---------- | ---------------------------------------------------- |
+| `/`        | Home: tagline, services, about, certifications       |
+| `/contact` | Email links and a contact form (form not active yet) |
+| `/card`    | Business card QR target, forwards to `/`             |
+| `/404`     | Page not found                                       |
+
+The QR code on the business card points to
+`https://logiclift.solutions/card?src=qr`. Do not remove `/card`; printed
+cards depend on it.
+
+## Requirements
+
+Install these once on Ubuntu:
+
+```bash
+# uv (Python tool manager), if not installed yet
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# Git hooks and task runner
+uv tool install pre-commit
+uv tool install rust-just        # or: sudo apt install just
+
+# mise (Node version manager), see https://mise.jdx.dev/getting-started.html
+curl https://mise.run | sh
+```
+
+## Setup
+
+```bash
+just setup    # installs Node 24 via mise, npm packages, and git hooks
+just dev      # http://localhost:4321
+```
+
+## Commands
+
+| Command           | What it does                                       |
+| ----------------- | -------------------------------------------------- |
+| `just dev`        | Start the dev server                               |
+| `just build`      | Build the site into `dist/`                        |
+| `just preview`    | Build, then serve `dist/` locally                  |
+| `just check`      | Format check, lint, type check, spelling, Markdown |
+| `just fmt`        | Auto-format and auto-fix lint issues               |
+| `just pre-commit` | Run every pre-commit hook on every file            |
+
+Run `just` to list all recipes. Each one wraps an `npm run` script, so npm
+works too.
+
+## Editing Content
+
+- **Text and contact details:** [src/consts.ts](src/consts.ts)
+- **Colors and font:** [src/styles/global.css](src/styles/global.css)
+- **Logo (placeholder):** [src/components/Logo.astro](src/components/Logo.astro)
+  and [public/favicon.svg](public/favicon.svg). To use a real logo, put the
+  file in `src/assets/`, import it in `Logo.astro`, and render it with
+  `<Image />` from `astro:assets`
+- **Certification badges:** [src/assets/certs/](src/assets/certs/). List only
+  certifications that are still valid
+- **Contact form backend:** see the `TODO` in
+  [src/components/ContactForm.astro](src/components/ContactForm.astro)
+
+## Commit Messages
+
+Commits must follow [Conventional Commits](https://www.conventionalcommits.org).
+The commit-msg hook rejects other formats.
+
+```text
+feat: add pricing section
+fix: correct email link on contact page
+docs: update README setup steps
+```
+
+## Deploy
+
+Every push to `main` builds and deploys the site through
+[.github/workflows/deploy.yml](.github/workflows/deploy.yml). Pull requests
+run [.github/workflows/ci.yml](.github/workflows/ci.yml): checks, link check,
+spelling, Markdown lint, and Lighthouse.
+
+One-time GitHub setup:
+
+1. **Settings > Pages > Source:** select "GitHub Actions".
+2. **Settings > Pages > Custom domain:** enter `logiclift.solutions`, then
+   turn on "Enforce HTTPS" once the certificate is ready.
+3. **Renovate:** install the
+   [Renovate GitHub app](https://github.com/apps/renovate) on this repository
+   for automatic dependency updates.
+
+DNS records at the domain registrar (from
+[GitHub's docs](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site)):
+
+| Type    | Name  | Value                         |
+| ------- | ----- | ----------------------------- |
+| `A`     | `@`   | `185.199.108.153`             |
+| `A`     | `@`   | `185.199.109.153`             |
+| `A`     | `@`   | `185.199.110.153`             |
+| `A`     | `@`   | `185.199.111.153`             |
+| `AAAA`  | `@`   | `2606:50c0:8000::153`         |
+| `AAAA`  | `@`   | `2606:50c0:8001::153`         |
+| `AAAA`  | `@`   | `2606:50c0:8002::153`         |
+| `AAAA`  | `@`   | `2606:50c0:8003::153`         |
+| `CNAME` | `www` | `<github-username>.github.io` |
+
+## Editor Setup
+
+- **VS Code:** open the folder and install the recommended extensions when
+  prompted. Formatting on save is already configured.
+- **Neovim:** add `vim.o.exrc = true` to your config. Neovim then loads
+  [.nvim.lua](.nvim.lua) (80-column ruler, Markdown wrap) after you trust it
+  once with `:trust`.
+- Both editors read [.editorconfig](.editorconfig).
+
+## Config Files
+
+Each tool finds its config on its own; no extra flags are needed. Files that
+can live outside the root were moved to `.config/` or `.github/`.
+
+| Tool          | Config file                                                                  |
+| ------------- | ---------------------------------------------------------------------------- |
+| Astro         | [astro.config.mjs](astro.config.mjs)                                         |
+| TypeScript    | [tsconfig.json](tsconfig.json)                                               |
+| ESLint        | [eslint.config.js](eslint.config.js)                                         |
+| Prettier      | [.prettierrc.mjs](.prettierrc.mjs), [.prettierignore](.prettierignore)       |
+| just          | [justfile](justfile)                                                         |
+| mise (Node)   | [.config/mise.toml](.config/mise.toml)                                       |
+| pre-commit    | [.pre-commit-config.yaml](.pre-commit-config.yaml)                           |
+| typos         | [.typos.toml](.typos.toml)                                                   |
+| markdownlint  | [.markdownlint-cli2.jsonc](.markdownlint-cli2.jsonc)                         |
+| Lighthouse CI | [.github/lighthouserc.json](.github/lighthouserc.json)                       |
+| Renovate      | [.github/renovate.json](.github/renovate.json)                               |
+| Editors       | [.editorconfig](.editorconfig), [.vscode/](.vscode/), [.nvim.lua](.nvim.lua) |
+
+## Notes for AI Agents
+
+See [AGENTS.md](AGENTS.md).

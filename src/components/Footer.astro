@@ -1,0 +1,16 @@
+---
+import { OWNER, SITE } from '@/consts'
+
+const year = new Date().getFullYear()
+---
+
+<footer class="mt-20 border-t border-gray-200">
+  <div class="mx-auto flex max-w-5xl flex-col gap-2 px-5 py-8 text-sm sm:flex-row sm:justify-between">
+    <p>
+      &copy; {year} {SITE.legalName}
+    </p>
+    <p>
+      <a href={`mailto:${OWNER.email}`}>{OWNER.email}</a>
+    </p>
+  </div>
+</footer>

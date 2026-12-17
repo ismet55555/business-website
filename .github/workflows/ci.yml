@@ -1,0 +1,78 @@
+# Quality checks on pull requests and pushes to main.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Format, lint, types, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Node (version from .config/mise.toml)
+        uses: jdx/mise-action@v5
+
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint -- --max-warnings=0
+      - run: npm run check
+      - run: npm run build
+
+      - name: Check links in built site
+        uses: lycheeverse/lychee-action@v2
+        with:
+          # Check the built HTML. Skip mailto links and Gmail (needs login).
+          args: >-
+            --no-progress
+            --root-dir ${{ github.workspace }}/dist
+            --exclude-mail
+            --exclude '^https://mail\.google\.com'
+            'dist/**/*.html'
+          fail: true
+
+      - name: Upload built site for Lighthouse
+        uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist
+
+  spelling:
+    name: Spelling
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: crate-ci/typos@v1.53.0
+
+  markdown:
+    name: Markdown lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: DavidAnson/markdownlint-cli2-action@v25
+
+  lighthouse:
+    name: Lighthouse
+    needs: checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist
+      - name: Run Lighthouse on built site
+        uses: treosh/lighthouse-ci-action@v13
+        with:
+          configPath: ./.github/lighthouserc.json
+          uploadArtifacts: true

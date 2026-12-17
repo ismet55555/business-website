@@ -1,0 +1,18 @@
+# Shared editor settings. Neovim (0.9+) and VS Code read this automatically.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 2
+insert_final_newline = true
+trim_trailing_whitespace = true
+max_line_length = 80
+
+[*.md]
+# Two trailing spaces can mean a line break in Markdown.
+trim_trailing_whitespace = false
+
+[justfile]
+indent_size = 4

@@ -1,0 +1,94 @@
+---
+import { Image } from 'astro:assets'
+import type { ImageMetadata } from 'astro'
+import Logo from '@/components/Logo.astro'
+import ServiceList from '@/components/ServiceList.astro'
+import Base from '@/layouts/Base.astro'
+import { ABOUT, CERTIFICATIONS, OWNER, SITE } from '@/consts'
+
+// Load all badge images so each certification can look up its file by name.
+const badgeFiles = import.meta.glob<{ default: ImageMetadata }>(
+  '/src/assets/certs/*.png',
+  { eager: true }
+)
+const badge = (name: string) =>
+  badgeFiles[`/src/assets/certs/${name}.png`]?.default
+---
+
+<Base>
+  <!-- Hero -->
+  <section class="flex flex-col gap-10 py-16 sm:py-24">
+    <h1 class="sr-only">{SITE.name}</h1>
+    <Logo variant="stacked" />
+    <div class="flex flex-col gap-6">
+      <p class="text-2xl font-bold text-brand-text sm:text-3xl">
+        {SITE.tagline}
+      </p>
+      <p class="max-w-2xl text-lg leading-relaxed">
+        Most businesses need IT help but not a full-time IT team. I set up,
+        secure, and look after your technology, so you can focus on your work.
+      </p>
+      <div class="flex flex-wrap gap-4">
+        <a href="/contact" class="btn">
+          Get in touch
+        </a>
+        <a href="#services" class="btn-outline">
+          See services
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services -->
+  <section id="services" class="scroll-mt-8 py-12" aria-labelledby="services-h">
+    <h2 id="services-h" class="mb-8 text-2xl font-bold">
+      What I do
+    </h2>
+    <ServiceList />
+  </section>
+
+  <!-- About -->
+  <section class="py-12" aria-labelledby="about-h">
+    <h2 id="about-h" class="mb-6 text-2xl font-bold">
+      {ABOUT.heading}
+    </h2>
+    <div class="flex flex-col gap-4 border-l-4 border-brand pl-6">
+      <p class="text-xl font-semibold">{OWNER.name}</p>
+      <p class="-mt-3 text-brand-text">{OWNER.role}</p>
+      {ABOUT.paragraphs.map((text) => (
+        <p class="max-w-2xl leading-relaxed">{text}</p>
+      ))}
+    </div>
+
+    <h3 class="mt-10 mb-4 text-lg font-semibold">Certifications</h3>
+    <ul class="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-6">
+      {CERTIFICATIONS.map(({ name, image }) => {
+        const src = badge(image)
+        return (
+          <li class="flex flex-col items-center gap-2 text-center text-xs">
+            {src && (
+              <Image
+                src={src}
+                alt=""
+                width={192}
+                class="h-24 w-24 object-contain"
+              />
+            )}
+            <span>{name}</span>
+          </li>
+        )
+      })}
+    </ul>
+  </section>
+
+  <!-- Call to action -->
+  <section class="py-12 text-center" aria-labelledby="cta-h">
+    <h2 id="cta-h" class="text-2xl font-bold">
+      Need a hand with IT?
+    </h2>
+    <p class="mt-3">Tell me what is going on, and I will get back to you.</p>
+    <a href="/contact" class="btn mt-6">
+      Contact me
+    </a>
+  </section>
+</Base>

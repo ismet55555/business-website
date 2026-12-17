@@ -1,0 +1,79 @@
+---
+/**
+ * Contact form. NOT CONNECTED YET: submitting only shows a note.
+ *
+ * TODO: connect to a form backend (e.g. Formspree, Web3Forms, or a small
+ * serverless function). Set the form's `action` and `method`, then remove the
+ * preventDefault() in the script below.
+ */
+import { OWNER } from '@/consts'
+
+const inputClass =
+  'mt-1 w-full rounded-md border border-gray-400 px-3 py-2 text-ink focus:border-brand-text'
+---
+
+<form id="contact-form" class="flex flex-col gap-5">
+  <div>
+    <label for="name" class="font-semibold">
+      Name
+    </label>
+    <input
+      id="name"
+      name="name"
+      type="text"
+      autocomplete="name"
+      required
+      class={inputClass}
+    />
+  </div>
+  <div>
+    <label for="email" class="font-semibold">
+      Email
+    </label>
+    <input
+      id="email"
+      name="email"
+      type="email"
+      autocomplete="email"
+      required
+      class={inputClass}
+    />
+  </div>
+  <div>
+    <label for="message" class="font-semibold">
+      How can I help?
+    </label>
+    <textarea
+      id="message"
+      name="message"
+      rows="6"
+      required
+      class={inputClass}
+    ></textarea>
+  </div>
+  <div>
+    <button type="submit" class="btn cursor-pointer">
+      Send message
+    </button>
+  </div>
+  <p
+    id="form-note"
+    class="hidden rounded-md border-l-4 border-brand-yellow bg-yellow-50 p-4"
+    role="status"
+    aria-live="polite"
+  >
+    This form is not active yet. Please email me directly at
+    <a href={`mailto:${OWNER.email}`}>{OWNER.email}</a>.
+  </p>
+</form>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#contact-form')
+  const note = document.querySelector<HTMLParagraphElement>('#form-note')
+
+  form?.addEventListener('submit', (event) => {
+    // Placeholder: nothing is sent anywhere yet.
+    event.preventDefault()
+    note?.classList.remove('hidden')
+  })
+</script>

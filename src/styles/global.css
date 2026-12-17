@@ -1,0 +1,59 @@
+@import '@fontsource-variable/fira-code';
+@import 'tailwindcss';
+
+/*
+  Brand tokens, taken from the business cards in planning/.
+  Tailwind turns each --color-* into utilities, e.g. text-ink, bg-brand.
+
+  Contrast note: the card blue (#00a2e0) is too light for text on white
+  (2.9:1). Use it for decoration only (bars, shapes). Use brand-text
+  (#007bab, 4.75:1) for blue text, links, and buttons.
+*/
+@theme {
+  --font-sans: 'Fira Code Variable', ui-monospace, monospace;
+  --font-mono: 'Fira Code Variable', ui-monospace, monospace;
+
+  --color-ink: #4b4948;
+  --color-brand: #00a2e0;
+  --color-brand-text: #007bab;
+  --color-brand-green: #36a850;
+  --color-brand-red: #ec4134;
+  --color-brand-yellow: #f9be14;
+}
+
+@layer base {
+  html {
+    @apply bg-white font-sans text-ink antialiased;
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  a {
+    @apply text-brand-text underline-offset-4 hover:underline;
+  }
+
+  :focus-visible {
+    @apply rounded-sm outline-2 outline-offset-2 outline-brand-text;
+  }
+
+  ::selection {
+    @apply bg-brand text-white;
+  }
+}
+
+@layer components {
+  /* Main call-to-action button. */
+  .btn {
+    @apply inline-block rounded-md bg-brand-text px-5 py-3 font-semibold text-white no-underline transition-colors hover:bg-ink hover:no-underline;
+  }
+
+  /* Secondary button: outlined. */
+  .btn-outline {
+    @apply inline-block rounded-md border-2 border-brand-text px-5 py-3 font-semibold text-brand-text no-underline transition-colors hover:bg-brand-text hover:text-white hover:no-underline;
+  }
+}

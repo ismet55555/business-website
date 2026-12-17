@@ -1,0 +1,44 @@
+---
+/**
+ * Everything inside <head>: meta tags, favicon, canonical URL, social cards.
+ * Imports global.css so every page gets the site styles.
+ */
+import '@/styles/global.css'
+import { OWNER, SITE } from '@/consts'
+
+interface Props {
+  title: string
+  description: string
+  /** Set true for pages search engines should skip, like /card. */
+  noindex?: boolean
+}
+
+const { title, description, noindex = false } = Astro.props
+const canonicalURL = new URL(Astro.url.pathname, Astro.site)
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="sitemap" href="/sitemap-index.xml" />
+<meta name="generator" content={Astro.generator} />
+<link rel="canonical" href={canonicalURL} />
+{noindex && <meta name="robots" content="noindex" />}
+
+<title>{title}</title>
+<meta name="description" content={description} />
+<meta name="author" content={OWNER.name} />
+<meta name="theme-color" content="#00a2e0" />
+
+<!-- Open Graph (link previews in chats and social apps) -->
+<meta property="og:type" content="website" />
+<meta property="og:url" content={canonicalURL} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:site_name" content={SITE.name} />
+<meta property="og:locale" content="en_US" />
+<!-- TODO: add og:image once the final logo exists (1200x630 PNG) -->
+
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />

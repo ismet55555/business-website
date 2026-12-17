@@ -1,0 +1,5 @@
+# Pins tool versions for this project. Run `mise install` once; mise then
+# switches to these versions whenever you enter this folder.
+# Docs: https://mise.jdx.dev
+[tools]
+node = "24"

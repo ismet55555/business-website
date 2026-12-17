@@ -1,0 +1,39 @@
+---
+/**
+ * Page shell used by every normal page: head, header, main content, footer.
+ * The blue bar on the left edge echoes the business card.
+ */
+import BaseHead from '@/components/BaseHead.astro'
+import Footer from '@/components/Footer.astro'
+import Header from '@/components/Header.astro'
+import { SITE } from '@/consts'
+
+interface Props {
+  /** Page name, shown before the site name in the browser tab. */
+  title?: string
+  description?: string
+}
+
+const { title, description = SITE.description } = Astro.props
+const fullTitle = title ? `${title} | ${SITE.name}` : SITE.name
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <BaseHead title={fullTitle} description={description} />
+  </head>
+  <body class="flex min-h-screen flex-col border-l-8 border-brand">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-4 focus:bg-white focus:px-3 focus:py-2"
+    >
+      Skip to content
+    </a>
+    <Header />
+    <main id="main" class="mx-auto w-full max-w-5xl flex-1 px-5">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

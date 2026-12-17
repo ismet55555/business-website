@@ -1,0 +1,32 @@
+# Build output
+dist/
+# Generated types
+.astro/
+
+# Dependencies
+node_modules/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Lighthouse CI local results
+.lighthouseci/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+Session.vim
+.idea/
+# Shared VS Code settings are committed; personal ones are not.
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
