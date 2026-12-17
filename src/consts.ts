@@ -1,8 +1,8 @@
 /**
- * Site-wide text and contact details.
+ * Contact details, settings and most of the site text.
  *
- * Edit wording here instead of inside page files, so all copy lives in one
- * place. Keep sentences short and plain.
+ * Short page text, such as headings and button labels, is in src/pages/. Keep
+ * sentences short and plain.
  */
 
 export const SITE = {

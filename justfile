@@ -19,16 +19,16 @@ dev:
 build:
     npm run build
 
-# Serve the built site from dist/
+# Build the site, then serve it from dist/
 preview: build
     npm run preview
 
-# Format all files
+# Format all files and auto-fix lint issues
 fmt:
     npm run format
     npm run lint:fix
 
-# Run all checks: format, lint, types, spelling
+# Run all checks: format, lint, types, spelling, Markdown
 check:
     npm run format:check
     npm run lint

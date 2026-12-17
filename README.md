@@ -9,7 +9,7 @@ Pages.
 | Route                | What it is                                           |
 | -------------------- | ---------------------------------------------------- |
 | `/`                  | Home: tagline, services, about, certifications       |
-| `/contact`           | Email links and a contact form                       |
+| `/contact`           | Email address, contact file and contact form         |
 | `/card`              | Business card QR target: greeting, then opens `/`    |
 | `/ismet-handzic.vcf` | Contact file behind "Save my contact"                |
 | `/404`               | Page not found                                       |
@@ -81,7 +81,13 @@ uv tool install rust-just        # or: sudo apt install just
 
 # mise (Node version manager), see https://mise.jdx.dev/getting-started.html
 curl https://mise.run | sh
+echo 'eval "$(~/.local/bin/mise activate zsh)"' >> ~/.zshrc
 ```
+
+The last line lets mise switch Node versions when you enter this folder. For
+bash, use `activate bash` and `~/.bashrc`. Open a new terminal afterwards.
+Without it, the project uses whatever Node is already installed; that works as
+long as it is version 24 or newer.
 
 ## Setup
 
@@ -92,21 +98,29 @@ just dev      # http://localhost:4321
 
 ## Commands
 
-| Command           | What it does                                       |
-| ----------------- | -------------------------------------------------- |
-| `just dev`        | Start the dev server                               |
-| `just build`      | Build the site into `dist/`                        |
-| `just preview`    | Build, then serve `dist/` locally                  |
-| `just check`      | Format check, lint, type check, spelling, Markdown |
-| `just fmt`        | Auto-format and auto-fix lint issues               |
-| `just pre-commit` | Run every pre-commit hook on every file            |
+| Command             | What it does                                       |
+| ------------------- | -------------------------------------------------- |
+| `just setup`        | One-time setup: Node, npm packages, git hooks      |
+| `just dev`          | Start the dev server                               |
+| `just build`        | Build the site into `dist/`                        |
+| `just preview`      | Build, then serve `dist/` locally                  |
+| `just check`        | Format check, lint, type check, spelling, Markdown |
+| `just fmt`          | Auto-format and auto-fix lint issues               |
+| `just pre-commit`   | Run every pre-commit hook on every file            |
+| `just update-hooks` | Update pre-commit hook versions                    |
 
-Run `just` to list all recipes. Each one wraps an `npm run` script, so npm
-works too.
+Run `just` to list all recipes. `dev`, `build`, `preview`, `check` and `fmt`
+wrap `npm run` scripts. `npm run check` only checks types; `just check` runs
+more.
 
 ## Editing Content
 
-- **Text and contact details:** [src/consts.ts](src/consts.ts)
+- **Contact details and most text:** [src/consts.ts](src/consts.ts). The hero
+  intro, headings, button labels and other short page text are in
+  [src/pages/](src/pages/)
+- **Email address:** change `OWNER.email` in `src/consts.ts`, and the address
+  in the Web3Forms dashboard, which decides where form messages go. If that
+  gives you a new access key, update `CONTACT_FORM.accessKey` too
 - **Colors and font:** [src/styles/global.css](src/styles/global.css)
 - **Logo (placeholder):** [src/components/Logo.astro](src/components/Logo.astro)
   and [public/favicon.svg](public/favicon.svg). To use a real logo, put the
@@ -129,15 +143,19 @@ docs: update README setup steps
 ## Deploy
 
 Every push to `main` builds and deploys the site through
-[.github/workflows/deploy.yml](.github/workflows/deploy.yml). Pull requests
-run [.github/workflows/ci.yml](.github/workflows/ci.yml): checks, link check,
-spelling, Markdown lint, and Lighthouse.
+[.github/workflows/deploy.yml](.github/workflows/deploy.yml).
+
+Pull requests and pushes to `main` also run
+[.github/workflows/ci.yml](.github/workflows/ci.yml): checks, link check,
+spelling, Markdown lint, and Lighthouse. The two are separate: the site
+deploys even if a check fails.
 
 One-time GitHub setup:
 
 1. **Settings > Pages > Source:** select "GitHub Actions".
 2. **Settings > Pages > Custom domain:** enter `logiclift.solutions`, then
-   turn on "Enforce HTTPS" once the certificate is ready.
+   turn on "Enforce HTTPS" once the certificate is ready. This setting
+   counts, not `public/CNAME`, which GitHub ignores for workflow deploys.
 3. **Renovate:** install the
    [Renovate GitHub app](https://github.com/apps/renovate) on this repository
    for automatic dependency updates.
@@ -145,17 +163,17 @@ One-time GitHub setup:
 DNS records at the domain registrar (from
 [GitHub's docs](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site)):
 
-| Type    | Name  | Value                         |
-| ------- | ----- | ----------------------------- |
-| `A`     | `@`   | `185.199.108.153`             |
-| `A`     | `@`   | `185.199.109.153`             |
-| `A`     | `@`   | `185.199.110.153`             |
-| `A`     | `@`   | `185.199.111.153`             |
-| `AAAA`  | `@`   | `2606:50c0:8000::153`         |
-| `AAAA`  | `@`   | `2606:50c0:8001::153`         |
-| `AAAA`  | `@`   | `2606:50c0:8002::153`         |
-| `AAAA`  | `@`   | `2606:50c0:8003::153`         |
-| `CNAME` | `www` | `<github-username>.github.io` |
+| Type    | Name  | Value                  |
+| ------- | ----- | ---------------------- |
+| `A`     | `@`   | `185.199.108.153`      |
+| `A`     | `@`   | `185.199.109.153`      |
+| `A`     | `@`   | `185.199.110.153`      |
+| `A`     | `@`   | `185.199.111.153`      |
+| `AAAA`  | `@`   | `2606:50c0:8000::153`  |
+| `AAAA`  | `@`   | `2606:50c0:8001::153`  |
+| `AAAA`  | `@`   | `2606:50c0:8002::153`  |
+| `AAAA`  | `@`   | `2606:50c0:8003::153`  |
+| `CNAME` | `www` | `ismet55555.github.io` |
 
 ## Editor Setup
 
@@ -168,8 +186,9 @@ DNS records at the domain registrar (from
 
 ## Config Files
 
-Each tool finds its config on its own; no extra flags are needed. Files that
-can live outside the root were moved to `.config/` or `.github/`.
+Each tool finds its config on its own, except Lighthouse CI, whose path is set
+in `ci.yml`. Files that can live outside the root are in `.config/` or
+`.github/`.
 
 | Tool          | Config file                                                                  |
 | ------------- | ---------------------------------------------------------------------------- |

@@ -25,6 +25,7 @@ just preview       # build, then serve dist/
 just check         # format check, lint, type check, spelling, markdown
 just fmt           # auto-format and auto-fix lint issues
 just pre-commit    # run every pre-commit hook on every file
+just update-hooks  # update pre-commit hook versions
 ```
 
 Plain npm equivalents: `npm run dev`, `build`, `preview`, `check`
@@ -44,22 +45,25 @@ src/
 │                        # CopyEmail, Analytics
 ├── layouts/Base.astro   # page shell used by every normal page
 ├── pages/
-│   ├── index.astro      # home: hero, services, about, certifications
-│   ├── contact.astro    # email links + contact form
+│   ├── index.astro      # home: hero, services, first talk, about,
+│   │                    # certifications, contact button
+│   ├── contact.astro    # email, contact file, contact form
 │   ├── card.astro       # QR code target: greeting, then opens /
 │   ├── ismet-handzic.vcf.ts  # contact file, built from consts.ts
 │   └── 404.astro
 ├── styles/global.css    # Tailwind import + brand tokens (@theme)
 ├── analytics.ts         # track(), the only code that calls Umami
 ├── spin.ts              # spins the brand shapes (logo, service cards)
-└── consts.ts            # ALL site copy and contact details
+└── consts.ts            # contact details, settings, most site copy
 public/                  # CNAME, robots.txt, favicon.svg (copied as-is)
 planning/                # business card PDFs (design reference only)
 ```
 
 ## Key Rules
 
-- **All copy lives in `src/consts.ts`.** Change wording there, not in pages
+- **Copy:** contact details and most wording live in `src/consts.ts`. Change
+  them there. Short page text (hero intro, headings, button labels, Contact
+  intro, 404) is in the page files. Never write the email address in a page
 - **Pages:** only Home, Contact, and the QR page (`/card`). Do not add pages
   without asking
 - **First talk** (`FirstTalk.astro`) is a quiet note under the services, less
@@ -106,8 +110,9 @@ planning/                # business card PDFs (design reference only)
 - Hover effects live in `src/styles/global.css`: `.hover-raise` (cards and
   badges) and `.btn-spotlight` (dims the page, glows). On phones, service
   cards get the hover look when scrolled to the middle (`data-active`)
-- Service card shapes spin on hover, the same way as the logo's. See
-  "Shape spin" in `global.css` and `src/spin.ts`
+- Service card shapes spin on hover, the same way as the logo's. On phones
+  they spin when the card is scrolled to the middle. See "Shape spin" in
+  `global.css` and `src/spin.ts`
 - The big logo plays an intro on every load and spins its shapes on hover or
   tap. See "Stacked logo" in `global.css`
 - Keep effects subtle, and turn movement off for `prefers-reduced-motion`
@@ -139,8 +144,10 @@ planning/                # business card PDFs (design reference only)
 
 - `.github/workflows/deploy.yml` builds and deploys on every push to `main`
 - `.github/workflows/ci.yml` runs checks, link checking (lychee), spelling
-  (typos), markdownlint, and Lighthouse
-- Custom domain is set by `public/CNAME`
+  (typos), markdownlint, and Lighthouse, on pull requests and pushes to
+  `main`. It is separate from the deploy: a failed check does not stop it
+- The custom domain is set in the repository settings (Settings > Pages).
+  GitHub ignores `public/CNAME` when a workflow does the deploy
 
 ## Important: AI Agent-Human Communication Style
 

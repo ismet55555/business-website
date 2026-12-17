@@ -1,8 +1,13 @@
 ---
+/**
+ * The three service cards. On hover, a card raises, its border takes the color
+ * of its shape, and the shape spins once. The animations are in global.css,
+ * under "hover-raise" and "Shape spin".
+ */
 import Shape from '@/components/Shape.astro'
 import { SERVICES, type ShapeName } from '@/consts'
 
-// Border color on hover (or while `data-active` is set), matching the color of each card's shape.
+// Border color on hover, or while `data-active` is set (see the script below).
 const hoverBorder: Record<ShapeName, string> = {
   circle: 'group-hover:border-brand-green group-data-active:border-brand-green',
   square: 'group-hover:border-brand-red group-data-active:border-brand-red',

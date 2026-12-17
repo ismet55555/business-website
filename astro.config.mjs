@@ -17,7 +17,7 @@ export default defineConfig({
   site: 'https://logiclift.solutions',
   integrations: [
     sitemap({
-      // The QR redirect page should not be listed for search engines.
+      // The QR code page should not be listed for search engines.
       filter: (page) => !page.includes('/card')
     })
   ],
