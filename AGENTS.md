@@ -11,9 +11,21 @@ overhead."
 
 - Static site built with [Astro](https://docs.astro.build) and Tailwind CSS v4
 - Hosted on GitHub Pages at `https://logiclift.solutions`
-- Design matches the business cards in `planning/` (`Card-Front.pdf`,
-  `Card-Back.pdf`)
+- Design matches the printed business cards, which are not in this repository
 - Goal: simple, clear, accessible. Few pages, little text
+
+## Important: Public Repository
+
+This repository is public. Anyone can read every file, commit message, and
+pull request, and deleted content stays in the Git history.
+
+- Never commit passwords, private keys, tokens, `.env` files, personal contact
+  details, client names or data, or private business information such as
+  contracts and finances
+- This also covers code comments, docs, test data, screenshots, file metadata,
+  and commit messages
+- Only contact details and keys already marked as public in this file are fine
+- If in doubt, ask the owner before committing or pushing
 
 ## Commands
 
@@ -56,7 +68,6 @@ src/
 ├── spin.ts              # spins the brand shapes (logo, service cards)
 └── consts.ts            # contact details, settings, most site copy
 public/                  # CNAME, robots.txt, favicon.svg (copied as-is)
-planning/                # business card PDFs (design reference only)
 ```
 
 ## Key Rules

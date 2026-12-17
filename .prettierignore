@@ -2,6 +2,5 @@ dist/
 .astro/
 node_modules/
 package-lock.json
-planning/
 # Markdown is wrapped by hand to 80 columns; markdownlint checks it.
 *.md

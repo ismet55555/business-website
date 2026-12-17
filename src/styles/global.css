@@ -2,7 +2,7 @@
 @import 'tailwindcss';
 
 /*
-  Brand tokens, taken from the business cards in planning/.
+  Brand tokens, taken from the printed business cards.
   Tailwind turns each --color-* into utilities, e.g. text-ink, bg-brand.
 
   Contrast note: the card blue (#00a2e0) is too light for text on white

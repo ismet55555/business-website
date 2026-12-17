@@ -1,6 +1,6 @@
 # Spell checker settings: https://github.com/crate-ci/typos
 [files]
-extend-exclude = ["package-lock.json", "planning/", "*.svg", "src/assets/"]
+extend-exclude = ["package-lock.json", "*.svg", "src/assets/"]
 
 [default.extend-words]
 # Names and terms that are spelled correctly.
