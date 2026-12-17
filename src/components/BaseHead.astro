@@ -4,6 +4,7 @@
  * Imports global.css so every page gets the site styles.
  */
 import '@/styles/global.css'
+import Analytics from '@/components/Analytics.astro'
 import { OWNER, SITE } from '@/consts'
 
 interface Props {
@@ -42,3 +43,5 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site)
 <meta name="twitter:card" content="summary" />
 <meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={description} />
+
+<Analytics />

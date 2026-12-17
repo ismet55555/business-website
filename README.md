@@ -6,16 +6,50 @@ Pages.
 
 ## Pages
 
-| Route      | What it is                                           |
-| ---------- | ---------------------------------------------------- |
-| `/`        | Home: tagline, services, about, certifications       |
-| `/contact` | Email links and a contact form (form not active yet) |
-| `/card`    | Business card QR target, forwards to `/`             |
-| `/404`     | Page not found                                       |
+| Route                | What it is                                           |
+| -------------------- | ---------------------------------------------------- |
+| `/`                  | Home: tagline, services, about, certifications       |
+| `/contact`           | Email links and a contact form (form not active yet) |
+| `/card`              | Business card QR target: greeting, then opens `/`    |
+| `/ismet-handzic.vcf` | Contact file behind "Save my contact"                |
+| `/404`               | Page not found                                       |
 
 The QR code on the business card points to
 `https://logiclift.solutions/card?src=qr`. Do not remove `/card`; printed
-cards depend on it.
+cards depend on it. The page opens the home page after a few seconds, unless
+the visitor taps, scrolls or presses a key.
+
+The contact file is built from `src/consts.ts`. People who already saved it
+keep the old details when you change them there.
+
+## Analytics
+
+Visits are counted with [Umami Cloud](https://cloud.umami.is), without cookies.
+It runs only on `logiclift.solutions`, not in local previews. Card scans are
+the page views of `/card/`. On top of page views, these events are counted:
+
+| Event            | Counted when                                        |
+| ---------------- | --------------------------------------------------- |
+| `get-in-touch`   | "Get in touch" or "Contact me" is clicked           |
+| `email`          | The email address is clicked                        |
+| `gmail`          | "Open in Gmail" is clicked                          |
+| `save-contact`   | "Save my contact" is clicked                        |
+| `form-attempt`   | Someone submits the contact form (text is not sent) |
+| `scan-visit`     | "Visit the website" is clicked on the scan page     |
+| `scan-forwarded` | The scan page countdown runs out                    |
+| `scan-stayed`    | Someone stops the countdown and stays               |
+
+Some events also say where on the site the click happened (`place`).
+
+To leave your own visits out, open the site, open the browser's developer
+console, and run this once per browser:
+
+```js
+localStorage.setItem('umami.disabled', 1)
+```
+
+The free plan keeps 6 months of data, so export it every few months. To turn
+analytics off, empty `websiteId` in `src/consts.ts`.
 
 ## Requirements
 

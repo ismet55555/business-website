@@ -47,13 +47,195 @@
 }
 
 @layer components {
-  /* Main call-to-action button. */
+  /*
+    Main call-to-action button. The extra 2px of padding makes up for the
+    border of .btn-outline, so both are the same size side by side.
+  */
   .btn {
-    @apply inline-block rounded-md bg-brand-text px-5 py-3 font-semibold text-white no-underline transition-colors hover:bg-ink hover:no-underline;
+    @apply inline-block rounded-md bg-brand-text px-5.5 py-3.5 font-semibold text-white no-underline transition-colors hover:bg-ink hover:no-underline;
   }
 
   /* Secondary button: outlined. */
   .btn-outline {
     @apply inline-block rounded-md border-2 border-brand-text px-5 py-3 font-semibold text-brand-text no-underline transition-colors hover:bg-brand-text hover:text-white hover:no-underline;
+  }
+
+  /*
+    Slight raise on hover. Put `group` on the parent and this class on the
+    child. The parent stays still, so the hover does not flicker when the
+    pointer sits on the bottom edge. Setting `data-active` on the parent has
+    the same effect, for touch screens (see ServiceList.astro).
+  */
+  .hover-raise {
+    @apply transition duration-300 motion-safe:group-hover:-translate-y-1.5 motion-safe:group-data-active:-translate-y-1.5;
+  }
+
+  /*
+    Spotlight button, used together with .btn. On hover or press the page dims
+    (see body::before), and the button glows and sends out rings. Change the
+    glow color with --spotlight-glow.
+
+    z-index is part of the transition so the button stays above the dimming
+    until it has faded out. It is not raised all the time, because then one
+    spotlight button would stay bright while another one is hovered.
+  */
+  .btn-spotlight {
+    --spotlight-glow: var(--color-brand-yellow);
+
+    position: relative;
+    z-index: 0;
+    transition:
+      scale 200ms ease-out,
+      box-shadow 300ms ease-out,
+      z-index 0s 300ms;
+  }
+
+  .btn-spotlight::before,
+  .btn-spotlight::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  /* Dims the whole page. Clicks pass through it. */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgb(0 0 0 / 0.65);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 300ms ease-out;
+  }
+
+  body:has(.btn-spotlight:active)::before {
+    opacity: 1;
+  }
+
+  .btn-spotlight:active {
+    z-index: 50;
+    box-shadow: 0 0 40px 10px var(--spotlight-glow);
+    transition-delay: 0s;
+  }
+
+  /* Only for devices with a real pointer. On touch, hover would get stuck. */
+  @media (hover: hover) {
+    body:has(.btn-spotlight:hover)::before {
+      opacity: 1;
+    }
+
+    .btn-spotlight:hover {
+      z-index: 50;
+      background-color: var(--color-brand-text);
+      box-shadow: 0 0 28px 4px var(--spotlight-glow);
+      transition-delay: 0s;
+    }
+
+    /* Pressing makes the glow flare up. */
+    .btn-spotlight:hover:active {
+      box-shadow: 0 0 60px 18px var(--spotlight-glow);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .btn-spotlight:active {
+      scale: 0.97;
+    }
+
+    .btn-spotlight:is(:hover, :active)::before,
+    .btn-spotlight:is(:hover, :active)::after {
+      animation: spotlight-ring 2s ease-out infinite;
+    }
+
+    /* The second ring starts half a cycle after the first. */
+    .btn-spotlight:is(:hover, :active)::after {
+      animation-delay: 1s;
+    }
+  }
+
+  /*
+    Stacked logo (Logo.astro). Intro on load, about 1.5s:
+    1. the blue bar grows upward
+    2. the words slide out from behind the bar
+    3. the shapes fade in and spin into place
+    --line is the line number (0 to 2) and staggers steps 2 and 3.
+
+    The intro moves .logo-shape, and the hover spin moves .logo-spinner around
+    it. Two elements, so that a hover spin cannot restart the intro.
+  */
+  .logo-text {
+    /* Cut off at the left edge only, which is where the bar ends. */
+    clip-path: inset(-1em -100vw -1em 0);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .logo-bar {
+      transform-origin: bottom;
+      animation: logo-bar-grow 450ms ease-out both;
+    }
+
+    .logo-word {
+      animation: logo-word-slide 500ms cubic-bezier(0.16, 1, 0.3, 1)
+        calc(350ms + var(--line) * 80ms) both;
+    }
+
+    .logo-shape {
+      animation: logo-shape-enter 550ms cubic-bezier(0.34, 1.4, 0.64, 1)
+        calc(800ms + var(--line) * 80ms) both;
+    }
+
+    .is-spinning .logo-spinner {
+      animation: logo-spin 1.5s cubic-bezier(0.3, 0, 0.1, 1);
+    }
+
+    /* A spinning circle looks still, so it flips like a coin instead. */
+    .is-spinning .logo-coin {
+      animation-name: logo-spin-coin;
+    }
+  }
+}
+
+@keyframes logo-bar-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes logo-word-slide {
+  from {
+    /* Own width, plus the space taken by the shape and the gaps. */
+    transform: translateX(calc(-100% - 5rem));
+  }
+}
+
+@keyframes logo-shape-enter {
+  from {
+    opacity: 0;
+    transform: rotate(-360deg) scale(0.4);
+  }
+}
+
+@keyframes logo-spin {
+  to {
+    transform: rotate(720deg);
+  }
+}
+
+@keyframes logo-spin-coin {
+  to {
+    transform: rotateY(720deg);
+  }
+}
+
+@keyframes spotlight-ring {
+  from {
+    box-shadow: 0 0 0 0 var(--spotlight-glow);
+  }
+
+  to {
+    box-shadow: 0 0 20px 36px transparent;
   }
 }

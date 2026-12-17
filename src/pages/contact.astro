@@ -1,7 +1,7 @@
 ---
 import ContactForm from '@/components/ContactForm.astro'
 import Base from '@/layouts/Base.astro'
-import { GMAIL_COMPOSE_URL, OWNER } from '@/consts'
+import { GMAIL_COMPOSE_URL, OWNER, SAVE_CONTACT } from '@/consts'
 ---
 
 <Base
@@ -19,18 +19,34 @@ import { GMAIL_COMPOSE_URL, OWNER } from '@/consts'
       <div>
         <h2 class="text-xl font-semibold">Email</h2>
         <p class="mt-3 text-lg break-all">
-          <a href={`mailto:${OWNER.email}`}>{OWNER.email}</a>
+          <a
+            href={`mailto:${OWNER.email}`}
+            data-track="email"
+            data-track-place="contact"
+          >
+            {OWNER.email}
+          </a>
         </p>
-        <p class="mt-4">
+        <div class="mt-4 flex flex-wrap gap-4">
           <a
             href={GMAIL_COMPOSE_URL}
             target="_blank"
             rel="noopener noreferrer"
             class="btn-outline"
+            data-track="gmail"
+            data-track-place="contact"
           >
             Open in Gmail<span class="sr-only"> (opens in a new tab)</span>
           </a>
-        </p>
+          <a
+            href={SAVE_CONTACT.url}
+            class="btn-outline"
+            data-track="save-contact"
+            data-track-place="contact"
+          >
+            {SAVE_CONTACT.label}
+          </a>
+        </div>
       </div>
 
       <!-- Form -->

@@ -12,7 +12,7 @@ const inputClass =
   'mt-1 w-full rounded-md border border-gray-400 px-3 py-2 text-ink focus:border-brand-text'
 ---
 
-<form id="contact-form" class="flex flex-col gap-5">
+<form id="contact-form" data-track="form-attempt" class="flex flex-col gap-5">
   <div>
     <label for="name" class="font-semibold">
       Name
@@ -63,7 +63,14 @@ const inputClass =
     aria-live="polite"
   >
     This form is not active yet. Please email me directly at
-    <a href={`mailto:${OWNER.email}`}>{OWNER.email}</a>.
+    <a
+      href={`mailto:${OWNER.email}`}
+      data-track="email"
+      data-track-place="form"
+    >
+      {OWNER.email}
+    </a>
+    .
   </p>
 </form>
 

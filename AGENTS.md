@@ -40,14 +40,16 @@ When starting the dev server from an agent, run it in the background:
 src/
 ├── assets/certs/        # certification badge images (optimized at build)
 ├── components/          # BaseHead, Header, Footer, Logo, Shape,
-│                        # ServiceList, ContactForm
+│                        # ServiceList, ContactForm, Analytics
 ├── layouts/Base.astro   # page shell used by every normal page
 ├── pages/
 │   ├── index.astro      # home: hero, services, about, certifications
 │   ├── contact.astro    # email links + placeholder form
-│   ├── card.astro       # QR code target, redirects to /
+│   ├── card.astro       # QR code target: greeting, then opens /
+│   ├── ismet-handzic.vcf.ts  # contact file, built from consts.ts
 │   └── 404.astro
 ├── styles/global.css    # Tailwind import + brand tokens (@theme)
+├── analytics.ts         # track(), the only code that calls Umami
 └── consts.ts            # ALL site copy and contact details
 public/                  # CNAME, robots.txt, favicon.svg (copied as-is)
 planning/                # business card PDFs (design reference only)
@@ -56,14 +58,24 @@ planning/                # business card PDFs (design reference only)
 ## Key Rules
 
 - **All copy lives in `src/consts.ts`.** Change wording there, not in pages
-- **Pages:** only Home and Contact. Do not add pages without asking
+- **Pages:** only Home, Contact, and the QR page (`/card`). Do not add pages
+  without asking
 - **No phone number** on the site. Email only
 - **QR code:** the business card QR encodes
-  `https://logiclift.solutions/card?src=qr`. `src/pages/card.astro` must keep
-  working and must keep forwarding the query string. Never remove or rename
-  this route; printed cards depend on it
+  `https://logiclift.solutions/card?src=qr`. `src/pages/card.astro` thanks the
+  visitor, then opens the home page after a countdown that any tap, scroll or
+  key press stops. It must keep passing on the query string. Never remove or
+  rename this route; printed cards depend on it
+- **Contact file:** `/ismet-handzic.vcf` is behind the "Save my contact"
+  buttons. Do not add the `download` attribute to those links; without it,
+  iPhones can preview the contact instead of saving a file
 - **Contact form** is a placeholder. It shows a note and sends nothing. The
   backend is a future task (see the `TODO` in `ContactForm.astro`)
+- **Analytics** is Umami Cloud, only on `logiclift.solutions`. Count clicks and
+  form attempts with `data-track="name"` and `data-track-place="where"`, never
+  with Umami's `data-umami-event` (it delays links). Keep all Umami code in
+  `Analytics.astro` and `analytics.ts`. Never send anything a visitor typed.
+  Event names are listed in `README.md`; renaming one breaks its history
 - **Logo** is a placeholder (`Logo.astro`, `public/favicon.svg`). The owner
   will supply final files
 - **Certifications** listed must be currently valid. Docker DCA was left out
@@ -84,6 +96,12 @@ planning/                # business card PDFs (design reference only)
 - The card blue `#00a2e0` has only 2.9:1 contrast on white. Never use it for
   text. Use `brand-text` instead
 - Light theme only for now
+- Hover effects live in `src/styles/global.css`: `.hover-raise` (cards and
+  badges) and `.btn-spotlight` (dims the page, glows). On phones, service
+  cards get the hover look when scrolled to the middle (`data-active`)
+- The big logo plays an intro on every load and spins its shapes on hover or
+  tap. See "Stacked logo" in `global.css`
+- Keep effects subtle, and turn movement off for `prefers-reduced-motion`
 
 ## Content and Accessibility
 

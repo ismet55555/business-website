@@ -10,7 +10,13 @@ const year = new Date().getFullYear()
       &copy; {year} {SITE.legalName}
     </p>
     <p>
-      <a href={`mailto:${OWNER.email}`}>{OWNER.email}</a>
+      <a
+        href={`mailto:${OWNER.email}`}
+        data-track="email"
+        data-track-place="footer"
+      >
+        {OWNER.email}
+      </a>
     </p>
   </div>
 </footer>

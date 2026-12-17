@@ -1,16 +1,56 @@
 ---
 import Shape from '@/components/Shape.astro'
-import { SERVICES } from '@/consts'
+import { SERVICES, type ShapeName } from '@/consts'
+
+// Border color on hover (or while `data-active` is set), matching the color of each card's shape.
+const hoverBorder: Record<ShapeName, string> = {
+  circle: 'group-hover:border-brand-green group-data-active:border-brand-green',
+  square: 'group-hover:border-brand-red group-data-active:border-brand-red',
+  triangle:
+    'group-hover:border-brand-yellow group-data-active:border-brand-yellow'
+}
 ---
 
 <ul class="grid gap-6 md:grid-cols-3">
   {SERVICES.map(({ title, shape, text }) => (
-    <li class="rounded-lg border border-gray-200 p-6">
-      <h3 class="flex items-center gap-3 text-lg font-semibold">
-        <Shape shape={shape} size={18} />
-        {title}
-      </h3>
-      <p class="mt-3 leading-relaxed">{text}</p>
+    <li class="service group">
+      <div
+        class:list={[
+          'hover-raise h-full rounded-lg border-2 border-gray-200 p-6 group-hover:shadow-lg group-data-active:shadow-lg',
+          hoverBorder[shape]
+        ]}
+      >
+        <h3 class="flex items-center gap-3 text-lg font-semibold">
+          <Shape shape={shape} size={18} />
+          {title}
+        </h3>
+        <p class="mt-3 leading-relaxed">{text}</p>
+      </div>
     </li>
   ))}
 </ul>
+
+<script>
+  // Touch screens have no hover. On phones, where the cards are stacked, the
+  // card crossing the middle of the screen gets the hover look instead.
+  const stackedOnTouch = window.matchMedia(
+    '(hover: none) and (max-width: 767px)'
+  )
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach(({ target, isIntersecting }) => {
+        target.toggleAttribute(
+          'data-active',
+          isIntersecting && stackedOnTouch.matches
+        )
+      })
+    },
+    // Shrinks the watched area to a line across the middle of the screen.
+    { rootMargin: '-50% 0px' }
+  )
+
+  document
+    .querySelectorAll('.service')
+    .forEach((card) => observer.observe(card))
+</script>

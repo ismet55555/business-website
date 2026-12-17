@@ -1,31 +1,112 @@
 ---
 /**
  * Business card QR code target: https://logiclift.solutions/card?src=qr
+ * Printed cards depend on this address. Never remove or rename this page.
  *
- * Forwards straight to the home page. The script keeps the query string
- * (?src=qr) so analytics can count QR visits later. The meta refresh and the
- * link are fallbacks for browsers with JavaScript turned off.
- *
- * To send QR visitors somewhere else later, change `target` below.
+ * Greets the visitor, then opens the home page after a countdown. Any tap,
+ * scroll or key press stops the countdown. The query string (?src=qr) is
+ * passed on, so it shows up in analytics. Without JavaScript there
+ * is no countdown, and the links still work.
  */
-import BaseHead from '@/components/BaseHead.astro'
-import { SITE } from '@/consts'
-
-const target = '/'
+import Logo from '@/components/Logo.astro'
+import Base from '@/layouts/Base.astro'
+import { OWNER, SAVE_CONTACT, SCAN } from '@/consts'
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <script is:inline define:vars={{ target }}>
-      window.location.replace(target + window.location.search)
-    </script>
-    <meta http-equiv="refresh" content={`0; url=${target}`} />
-    <BaseHead title={SITE.name} description={SITE.description} noindex />
-  </head>
-  <body>
-    <p>
-      Redirecting to <a href={target}>{SITE.name}</a>…
-    </p>
-  </body>
-</html>
+<Base title={SCAN.heading} noindex>
+  <section class="flex flex-col gap-10 py-12 sm:py-20">
+    <Logo variant="stacked" />
+    <div>
+      <h1 class="text-2xl font-bold text-brand-text sm:text-3xl">
+        {SCAN.heading}
+      </h1>
+      <p class="mt-4 text-xl font-semibold">{OWNER.name}</p>
+      <p class="mt-1">{OWNER.role}</p>
+    </div>
+    <div class="flex flex-col gap-4 text-center sm:flex-row">
+      <a id="visit" href="/" class="btn" data-track="scan-visit">
+        {SCAN.visitLabel}
+      </a>
+      <a
+        href={SAVE_CONTACT.url}
+        class="btn-outline"
+        data-track="save-contact"
+        data-track-place="card"
+      >
+        {SAVE_CONTACT.label}
+      </a>
+    </div>
+
+    <!-- Fixed minimum height, so nothing jumps when the countdown stops. -->
+    <div class="min-h-12">
+      <div
+        id="countdown"
+        data-seconds={SCAN.seconds}
+        class="flex flex-wrap items-center gap-x-4"
+        hidden
+      >
+        <p aria-hidden="true">
+          Opening the website in <span id="seconds">{SCAN.seconds}</span>s
+        </p>
+        <button
+          type="button"
+          class="cursor-pointer py-3 font-semibold text-brand-text underline underline-offset-4"
+        >
+          {SCAN.stayLabel}
+        </button>
+      </div>
+      <!-- Read aloud once at the start, and once if the countdown stops. -->
+      <p
+        id="countdown-status"
+        class="sr-only"
+        role="status"
+        data-stayed={SCAN.stayedText}
+      ></p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { track } from '@/analytics'
+
+  const visit = document.querySelector<HTMLAnchorElement>('#visit')
+  const countdown = document.querySelector<HTMLElement>('#countdown')
+  const seconds = document.querySelector<HTMLElement>('#seconds')
+  const status = document.querySelector<HTMLElement>('#countdown-status')
+
+  if (visit && countdown && seconds && status) {
+    visit.search = window.location.search
+
+    let left = Number(countdown.dataset['seconds'])
+    const stopEvents = ['pointerdown', 'wheel', 'keydown', 'focusin', 'click']
+
+    const stop = ({ target }: Event) => {
+      window.clearInterval(timer)
+      stopEvents.forEach((name) => window.removeEventListener(name, stop))
+      countdown.hidden = true
+      status.textContent = status.dataset['stayed'] ?? ''
+      status.classList.remove('sr-only')
+      // Tapping a link also stops the countdown, but that is not staying.
+      const onLink = target instanceof Element && target.closest('a')
+      if (!onLink) track('scan-stayed')
+    }
+
+    const timer = window.setInterval(() => {
+      // Wait while the visitor is in another tab or app.
+      if (document.hidden) return
+      left -= 1
+      seconds.textContent = String(left)
+      if (left > 0) return
+      window.clearInterval(timer)
+      track('scan-forwarded')
+      // replace() keeps this page out of the Back button history.
+      window.location.replace(visit.href)
+    }, 1000)
+
+    countdown.hidden = false
+    status.textContent = `The website opens in ${left} seconds. Press any key to stay here.`
+    stopEvents.forEach((name) =>
+      window.addEventListener(name, stop, { passive: true })
+    )
+  }
+</script>

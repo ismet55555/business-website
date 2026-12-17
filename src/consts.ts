@@ -17,12 +17,40 @@ export const SITE = {
 
 export const OWNER = {
   name: 'Ismet Handzic, PhD',
+  /** Name parts, used by the contact file (ismet-handzic.vcf). */
+  firstName: 'Ismet',
+  lastName: 'Handzic',
+  suffix: 'PhD',
   role: 'IT & Technology Consultant',
   email: 'Ismet.Handzic@gmail.com'
 } as const
 
 /** Opens a new Gmail message to OWNER.email in the browser. */
 export const GMAIL_COMPOSE_URL = `https://mail.google.com/mail/?view=cm&fs=1&to=${OWNER.email}`
+
+/** Contact file for phones, built by src/pages/ismet-handzic.vcf.ts. */
+export const SAVE_CONTACT = {
+  url: '/ismet-handzic.vcf',
+  label: 'Save my contact'
+} as const
+
+/** Page people see after scanning the QR code on the business card. */
+export const SCAN = {
+  heading: 'Thanks for scanning my card',
+  visitLabel: 'Visit the website',
+  stayLabel: 'Stay here',
+  stayedText: 'Okay, this page stays open.',
+  /** Seconds before the home page opens on its own. */
+  seconds: 8
+} as const
+
+/** Umami analytics. The website ID is public. Empty it to turn it all off. */
+export const ANALYTICS: Record<'scriptUrl' | 'websiteId' | 'domain', string> = {
+  scriptUrl: 'https://cloud.umami.is/script.js',
+  websiteId: '54509086-d95d-4604-bdab-356f79e98bd8',
+  /** Visits are only counted here, so local previews and CI stay out. */
+  domain: 'logiclift.solutions'
+}
 
 export type ShapeName = 'circle' | 'square' | 'triangle'
 

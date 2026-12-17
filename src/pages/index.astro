@@ -28,19 +28,19 @@ const badge = (name: string) =>
         Most businesses need IT help but not a full-time IT team. I set up,
         secure, and look after your technology, so you can focus on your work.
       </p>
-      <div class="flex flex-wrap gap-4">
-        <a href="/contact" class="btn">
-          Get in touch
-        </a>
-        <a href="#services" class="btn-outline">
-          See services
-        </a>
-      </div>
+      <a
+        href="/contact"
+        class="btn btn-spotlight w-full text-center"
+        data-track="get-in-touch"
+        data-track-place="hero"
+      >
+        Get in touch
+      </a>
     </div>
   </section>
 
   <!-- Services -->
-  <section id="services" class="scroll-mt-8 py-12" aria-labelledby="services-h">
+  <section class="py-12" aria-labelledby="services-h">
     <h2 id="services-h" class="mb-8 text-2xl font-bold">
       What I do
     </h2>
@@ -65,16 +65,18 @@ const badge = (name: string) =>
       {CERTIFICATIONS.map(({ name, image }) => {
         const src = badge(image)
         return (
-          <li class="flex flex-col items-center gap-2 text-center text-xs">
-            {src && (
-              <Image
-                src={src}
-                alt=""
-                width={192}
-                class="h-24 w-24 object-contain"
-              />
-            )}
-            <span>{name}</span>
+          <li class="group">
+            <div class="hover-raise flex flex-col items-center gap-2 text-center text-xs">
+              {src && (
+                <Image
+                  src={src}
+                  alt=""
+                  width={192}
+                  class="h-24 w-24 object-contain"
+                />
+              )}
+              <span>{name}</span>
+            </div>
           </li>
         )
       })}
@@ -87,7 +89,12 @@ const badge = (name: string) =>
       Need a hand with IT?
     </h2>
     <p class="mt-3">Tell me what is going on, and I will get back to you.</p>
-    <a href="/contact" class="btn mt-6">
+    <a
+      href="/contact"
+      class="btn btn-spotlight mt-6"
+      data-track="get-in-touch"
+      data-track-place="bottom"
+    >
       Contact me
     </a>
   </section>

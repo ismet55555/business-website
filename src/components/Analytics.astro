@@ -1,0 +1,49 @@
+---
+/**
+ * Visit counting with Umami (https://umami.is). Sets no cookies.
+ *
+ * Page views are counted automatically. To count clicks on a link or button,
+ * or attempts to send a form, add these attributes to it:
+ *   data-track="event-name" data-track-place="where-on-the-site"
+ *
+ * Do not use Umami's own data-umami-event on links. It holds back the click
+ * until Umami's server answers, so a slow network would make links hang.
+ */
+import { ANALYTICS } from '@/consts'
+
+// Not loaded on the dev server, or when the website ID is empty.
+const enabled = import.meta.env.PROD && ANALYTICS.websiteId !== ''
+---
+
+{/* async, not defer: a slow Umami server must not hold up our own scripts. */}
+{enabled && (
+  <script
+    is:inline
+    async
+    src={ANALYTICS.scriptUrl}
+    data-website-id={ANALYTICS.websiteId}
+    data-domains={ANALYTICS.domain}
+  />
+)}
+
+<script>
+  import { track } from '@/analytics'
+
+  const trackElement = (element: Element | null | undefined) => {
+    const name = element?.getAttribute('data-track')
+    if (!name) return
+    const place = element?.getAttribute('data-track-place')
+    track(name, place ? { place } : undefined)
+  }
+
+  document.addEventListener('click', ({ target }) => {
+    if (!(target instanceof Element)) return
+    const element = target.closest('[data-track]')
+    // Forms are counted when sent, not when someone clicks inside them.
+    if (element?.tagName !== 'FORM') trackElement(element)
+  })
+
+  document.addEventListener('submit', ({ target }) => {
+    if (target instanceof Element) trackElement(target)
+  })
+</script>
